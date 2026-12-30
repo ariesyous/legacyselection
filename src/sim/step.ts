@@ -7,7 +7,7 @@ import { boom, eyeOf, pay, strike, tallOf, wound, wreck } from './fight';
 import { alive, count, grown, infoOf, lumpsOf, smoky, working } from './land';
 import { footing } from './map';
 import { nextRandom, range } from './rng';
-import { ARMS, BUILD, DROPS, GUARD, KINDS, LEVELS, MATCH, MONEY, ROLES, SEEN, SPAWN, SPORES, TECHS } from './tuning';
+import { ARMS, BUILD, crowd, CROWD, DROPS, GUARD, KINDS, LEVELS, MATCH, MONEY, ROLES, SEEN, SPAWN, SPORES, TECHS } from './tuning';
 import { clamp, type Fighter, type Input, STEP, type Structure, type Team, type World, wrap } from './types';
 import { outfit, say } from './world';
 
@@ -51,24 +51,26 @@ function structures(w: World) {
     if (s.kind !== 'guard' || !working(w, s)) { s.foe = 0; continue; } const g = GUARD[s.team], y = s.y + 1.2; s.wait -= STEP;
     if ((w.tick + s.id) % 14 === 0) { let far = g.range, foe = 0; for (const f of w.fighters) { if (f.team === s.team || !alive(f)) continue; const d = Math.hypot(f.x - s.x, f.z - s.z) - (f.id === s.foe ? 3 : 0); if (d < far && open({ x: s.x, y, z: s.z }, { x: f.x, y: f.y + tallOf(f) * 0.6, z: f.z }) && !smoky(w, s.x, s.z, f.x, f.z)) { far = d; foe = f.id; } } if (foe && !s.foe) { s.wait = 0.45; say(w, 'turret', s.x, y, s.z, s.id, s.team); } s.foe = foe; }
     const f = s.foe ? byId(w, s.foe) : null; if (!f || !alive(f) || s.wait > 0) continue; s.wait = g.rate; const d = Math.hypot(f.x - s.x, f.z - s.z), true_ = nextRandom(w) < clamp(0.92 - d * 0.014 - f.speed * 0.022, 0.25, 0.9), hy = f.y + tallOf(f) * 0.55, m = true_ ? 0 : 0.7, to: [number, number, number] = [f.x + range(w, -m, m), hy + range(w, -m, m), f.z + range(w, -m, m)];
-    f.seen[s.team] = w.time; const a = Math.atan2(f.x - s.x, f.z - s.z); say(w, 'shot', s.x + Math.sin(a) * 0.8, y, s.z + Math.cos(a) * 0.8, s.id, w.tick, s.team ? 'spikes' : 'turret', to); if (true_) { if (f.guard && Math.cos(wrap(a + Math.PI - f.yaw)) > 0.25) { f.energy -= 4; say(w, 'block', to[0], to[1], to[2], f.id); } else { say(w, 'splat', to[0], to[1], to[2], s.id, f.team); wound(w, f, g.dmg, null, s.team ? 'thorn' : 'turret', to); } }
+    f.seen[s.team] = w.time; const a = Math.atan2(f.x - s.x, f.z - s.z); say(w, 'shot', s.x + Math.sin(a) * 0.8, y, s.z + Math.cos(a) * 0.8, s.id, w.tick, s.team ? 'spikes' : 'turret', to); if (true_) { if (f.guard && Math.cos(wrap(a + Math.PI - f.yaw)) > 0.25) { f.energy -= 4; say(w, 'block', to[0], to[1], to[2], f.id); } else { say(w, 'splat', to[0], to[1], to[2], s.id, f.team); wound(w, f, g.dmg * crowd(w.fighters.length, CROWD.guard), null, s.team ? 'thorn' : 'turret', to); } }
   }
 }
 function money(w: World) {
   for (const t of [0, 1] as Team[]) {
-    const side = w.sides[t], wells = count(w, t, 'well'), n = (count(w, t, 'base') ? 1 / MONEY.base : 0) + wells / MONEY.well; side.supply = Math.min(400, side.supply + n * STEP); side.earned += n * STEP; const p = ((0.6 + wells) / MONEY.points) * STEP; for (const f of w.fighters) if (f.team === t) f.points = Math.min(MONEY.most, f.points + p * (f.seat ? 1.3 : 1));
+    const side = w.sides[t], wells = count(w, t, 'well'), n = earns(w, t); side.supply = Math.min(400, side.supply + n * STEP); side.earned += n * STEP; const p = ((0.6 + wells) / MONEY.points) * STEP; for (const f of w.fighters) if (f.team === t) f.points = Math.min(MONEY.most, f.points + p * (f.seat ? 1.3 : 1));
     if (side.study && count(w, t, 'tech')) { side.left -= STEP; if (side.left <= 0) { side.tech.push(side.study); const b = w.built.find((s) => s.team === t && s.kind === 'tech'); say(w, 'studied', b?.x ?? 0, b?.y ?? 0, b?.z ?? 0, 0, t, side.study); side.study = null; } }
   }
 }
 /** Everywhere somebody could come back. */
 export const doors = (w: World, t: Team): Structure[] => w.built.filter((s) => s.team === t && (s.kind === 'base' || s.kind === 'spawn' || s.kind === 'forward') && working(w, s));
 /** Seconds between one body and the next. */
+/** Supply a second. */
+export const earns = (w: World, t: Team) => ((count(w, t, 'base') ? 1 / MONEY.base : 0) + count(w, t, 'well') / MONEY.well) * crowd(w.fighters.length, CROWD.earn);
 export const pace = (w: World, t: Team) => (SPAWN.base / (1 + SPAWN.each * count(w, t, 'spawn'))) * (1 + (SPAWN.late - 1) * clamp((w.time - SPAWN.slow) / (MATCH.late - SPAWN.slow), 0, 1));
 function spawns(w: World) {
   for (const t of [0, 1] as Team[]) {
     const side = w.sides[t]; if (side.queue > 0) side.queue -= STEP; if (side.queue > 0 && w.time > 3) continue; const all = doors(w, t); if (!all.length) continue;
     // At the very start everyone arrives at once.
-    let f: Fighter | null = null; for (const q of w.fighters) if (q.dead && q.team === t && q.ready && !q.seat && (q.t >= SPAWN.wait) && (!f || q.t > f.t)) f = q; if (!f) continue; const from = all.find((s) => s.id === f!.spawn) ?? all.find((s) => s.kind === 'base') ?? all[0]; enter(w, f, from); side.queue = w.time > 3 ? pace(w, t) : 0;
+    let f: Fighter | null = null; for (const q of w.fighters) if (q.dead && q.team === t && q.ready && !q.seat && (q.t >= SPAWN.wait) && (!f || (f.bot && !q.bot) || (f.bot === q.bot && q.t > f.t))) f = q; /* People go before bots. */ if (!f) continue; const from = all.find((s) => s.id === f!.spawn) ?? all.find((s) => s.kind === 'base') ?? all[0]; enter(w, f, from); side.queue = w.time > 3 ? pace(w, t) : 0;
   }
 }
 function enter(w: World, f: Fighter, s: Structure) {

@@ -14,7 +14,7 @@ export class Hands {
   speed = 1; flip = false; /** Hold to crouch and aim, or press once for each. */ sticky = false; /** Ground, from above, or neither. */ mode: 'ground' | 'above' | 'menu' = 'menu'; /** The last thing touched was a gamepad. */ pad = false; locked = false; refused = false;
   /** How much slower to turn while aiming. */ steady = 1;
   yaw = 0; pitch = 0; /** How far the view has just swung, for the gun to lag behind. */ swing: [number, number] = [0, 0];
-  /** Where the cursor is, in pixels, for the view from above. */ at = { x: 0, y: 0, inside: false }; private down = new Set<string>(); private keys = new Set<string>(); private once = new Set<string>(); private pick = -1; private roll = 0; private was = 0; private squat = false; private sight = false; private letting = false; private wait = 0; private way = ''; /** Waiting to hear back from the browser. */ private asked = false; private ever = false;
+  /** Where the cursor is, in pixels, for the view from above. */ at = { x: 0, y: 0, inside: false }; private down = new Set<string>(); private keys = new Set<string>(); private once = new Set<string>(); private pick = -1; private roll = 0; private was = 0; private squat = false; private sight = false; private letting = false; private wait = 0; private way = ''; /** Waiting to hear back from the browser. */ private asked = false; private ever = false; /** Whether the game wants the cursor at the moment. */ private want = false;
 
   constructor(private canvas: HTMLCanvasElement) {
     try { const q = JSON.parse(localStorage.getItem(KEEP) ?? '{}') as { speed?: number; flip?: boolean; sticky?: boolean }; if (q.speed! >= 0.1 && q.speed! <= 5) this.speed = q.speed!; this.flip = !!q.flip; this.sticky = !!q.sticky; } catch { /* as it comes */ }
@@ -33,17 +33,17 @@ export class Hands {
     });
     document.addEventListener('mouseleave', () => { this.at.inside = false; });
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.roll += Math.sign(e.deltaY); }, { passive: false });
-    document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === canvas; this.asked = false; if (this.locked) { this.ever = true; this.refused = false; } this.down.clear(); if (was && !this.locked && !this.letting) this.onLost(); this.letting = false; });
+    document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === canvas; this.asked = false; if (this.locked && !this.want) { this.letting = true; document.exitPointerLock(); return; } /* Granted too late: a menu has opened since. */ if (this.locked) { this.ever = true; this.refused = false; } this.down.clear(); if (was && !this.locked && !this.letting) this.onLost(); this.letting = false; });
   }
   private turn(x: number, y: number) { this.yaw += x; this.pitch = clamp(this.pitch - y, -1.5, 1.5); this.swing[0] += x; this.swing[1] += y; }
   /** Take the cursor. Browsers only allow it just after somebody has pressed something, and some pages never do. */
   take() {
-    if (this.locked || this.refused || this.pad || this.asked) return; const c = this.canvas as HTMLElement & { requestPointerLock?: (o?: object) => Promise<void> | void }; if (!c.requestPointerLock) { this.refused = true; return; } this.asked = true; setTimeout(() => { this.asked = false; }, 600);
+    this.want = true; if (this.locked || this.refused || this.pad || this.asked) return; const c = this.canvas as HTMLElement & { requestPointerLock?: (o?: object) => Promise<void> | void }; if (!c.requestPointerLock) { this.refused = true; return; } this.asked = true; setTimeout(() => { this.asked = false; }, 600);
     // Being told to wait a moment is not the same as being told no.
     const no = (e?: Error) => { this.asked = false; if (!this.ever && (!e || !/gesture|exited/i.test(e.message))) this.refused = true; };
     try { const p = c.requestPointerLock({ unadjustedMovement: true }); if (p) p.catch((e: Error) => { if (e.name === 'NotSupportedError') { const q = c.requestPointerLock!(); if (q) q.catch(no); } else no(e); }); } catch { no(); }
   }
-  release() { if (this.locked) { this.letting = true; document.exitPointerLock(); } }
+  release() { this.want = false; if (this.locked) { this.letting = true; document.exitPointerLock(); } }
   save() { try { localStorage.setItem(KEEP, JSON.stringify({ speed: this.speed, flip: this.flip, sticky: this.sticky })); } catch { /* next time, then */ } }
   /** Nothing is held any more. */ clear() { this.keys.clear(); this.down.clear(); this.once.clear(); this.pick = -1; this.roll = 0; this.squat = this.sight = false; }
   held(...codes: string[]) { return codes.some((c) => this.keys.has(c)); }

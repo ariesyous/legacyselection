@@ -4,7 +4,7 @@ import { clamp, STEP } from './maths';
 import { footing, PLACES, wading } from './map';
 import { alive, grown, infoOf, lumpsOf, working } from './land';
 import { bite, eyeOf, lob, pay, pounce, shoot, wound, wreck } from './fight';
-import { ARMS, BREAKER, BUILD, CHARGE, DASH, ENERGY, HEAL, isForm, KINDS, kitOf, LEAP, MATCH, MELEE, MONEY, PERKS, ROLES, SPORES } from './tuning';
+import { ARMS, BREAKER, BUILD, CHARGE, crowd, CROWD, DASH, ENERGY, HEAL, isForm, KINDS, kitOf, LEAP, MATCH, MELEE, MONEY, PERKS, ROLES, SPORES } from './tuning';
 import { type Fighter, type Input, type Perk, type Role, type Structure, type World, wrap } from './types';
 import { outfit, say } from './world';
 
@@ -38,7 +38,7 @@ function labour(w: World, f: Fighter, rate: number, reach: number): boolean {
   if (was <= 0 && g.power > 0) { g.power = BREAKER.hp * 0.5; pay(f, MONEY.capture); say(w, 'lit', p.breaker[0], footing(p.breaker[0], p.breaker[1]), p.breaker[1], f.id, i, p.name); } return true;
 }
 /** Put some work into something. */
-export function raise(w: World, s: Structure, rate: number, by: Fighter | null) {
+export function raise(w: World, s: Structure, rate: number, by: Fighter | null) { if (by) rate /= crowd(w.fighters.length, CROWD.grow); else rate *= crowd(w.fighters.length, CROWD.grow);
   const i = infoOf(s), d = (rate * STEP) / i.secs; s.done = Math.min(1, s.done + d); s.hp = Math.min(i.hp, s.hp + i.hp * d * 0.9); if (by) pay(by, d * MONEY.build);
   if (s.done >= 1) { w.rev++; say(w, 'built', s.x, s.y, s.z, by?.id ?? 0, s.team, s.kind); if (s.kind === 'well') for (const f of w.fighters) if (f.team === s.team && alive(f) && Math.hypot(f.x - s.x, f.z - s.z) < 30) pay(f, MONEY.capture); }
 }

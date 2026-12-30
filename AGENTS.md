@@ -63,4 +63,6 @@ In the browser console, `ls` holds the world, the camera and every screen, and `
 
 Aim for each side winning 40 to 60% of matches between bots, and most matches lasting 15 to 25 minutes. A dozen matches is mostly luck, so use forty before believing a change.
 
+Numbers are set for twelve a side, and `CROWD` fits them to other sizes. Check 6 and 20 as well as 12, and `easy` and `hard`.
+
 What moves it most: how fast each side builds (`BUILD`), what a pump or root earns (`MONEY`), how tough bases are over time (`DUG`), how much slower people come back late on (`SPAWN.late`, which decides how long a match lasts), and the Skitter's and Stalker's `hp`.
