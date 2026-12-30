@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-single/
+*.local
+shots/
+.claude/settings.local.json
+.claude/worktrees/
