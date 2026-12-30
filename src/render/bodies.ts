@@ -5,7 +5,7 @@ import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { type Arm, type Fighter, FORMS, type Form, type Role, SOLDIERS, type World, wrap } from '../sim/types';
-import { isForm, ROLES, SEEN } from '../sim/tuning';
+import { isForm, kitOf, ROLES, SEEN } from '../sim/tuning';
 import { BONES } from './bones';
 import { Geo } from './geo';
 import type { Cam } from './looks/cam';
@@ -43,7 +43,7 @@ export class Bodies {
       const x = f.px + (f.x - f.px) * k, y = f.py + (f.y - f.py) * k, z = f.pz + (f.z - f.pz) * k, d = Math.hypot(x - s.eye[0], z - s.eye[2]); if (d > 240) continue; if (cam.above && cam.side !== undefined && f.team !== cam.side && w.time - f.seen[cam.side] > SEEN) continue;
       const yaw = f.pyaw + wrap(f.yaw - f.pyaw) * k, info = ROLES[f.role], base = row * BONE_W * 4;
       if (isForm(f.role)) solve(this.data, base, creaturePose(f.role, { speed: f.speed, gone: f.gone, tick: tick + f.id * 13, pitch: f.pitch, ground: f.ground, vy: f.vy, bit: f.bit, swing: f.kills + Math.floor(w.time * 1.7), dash: f.dash > 0, guard: f.guard, wall: f.wall, dead: f.dead, t: f.t, seed: f.seed, work: f.working, crouch: f.crouch }), SEAM_TALL[f.role as Form], SEAM_JOINTS[f.role as Form]);
-      else { const sp = f.speed || 1, fx = Math.sin(yaw), fz = Math.cos(yaw); solve(this.data, base, soldierPose({ speed: f.speed, gone: f.gone, tick: tick + f.id * 13, pitch: f.pitch, ground: f.ground, vy: f.vy, crouch: f.crouch, aim: f.aim, run: f.speed > info.walk * 1.15, arm: info.kit[f.arm] ?? (f.perks.includes('launcher') ? 'launcher' : 'mine'), reload: f.reload, melee: f.struck, fired: f.fired, jump: f.perks.includes('jump'), dead: f.dead, t: f.t, seed: f.seed, back: (f.vx * fx + f.vz * fz) / sp, side: (f.vx * fz - f.vz * fx) / sp, work: f.working, seat: false }), 1, SOLDIER_JOINTS); }
+      else { const sp = f.speed || 1, fx = Math.sin(yaw), fz = Math.cos(yaw); solve(this.data, base, soldierPose({ speed: f.speed, gone: f.gone, tick: tick + f.id * 13, pitch: f.pitch, ground: f.ground, vy: f.vy, crouch: f.crouch, aim: f.aim, run: f.speed > info.walk * 1.15, arm: kitOf(f)[f.arm], reload: f.reload, melee: f.struck, fired: f.fired, jump: f.perks.includes('jump'), dead: f.dead, t: f.t, seed: f.seed, back: (f.vx * fx + f.vz * fz) / sp, side: (f.vx * fz - f.vz * fx) / sp, work: f.working, seat: false }), 1, SOLDIER_JOINTS); }
       const at = base + BONES * 12, fade = f.dead ? Math.max(0, (f.t - 6) / 3) : w.time - f.t < 0 ? 0 : 0; this.data[at] = x; this.data[at + 1] = y; this.data[at + 2] = z; this.data[at + 3] = yaw; this.data[at + 4] = Math.max(0, 1 - f.hurt / 0.18); this.data[at + 5] = fade; this.data[at + 6] = this.picked.has(f.id) ? 0.9 : cam.above ? 0.35 : 0; this.data[at + 7] = 0;
       const c = this.crowds[f.role]; c.who[c.n++] = row++;
     }

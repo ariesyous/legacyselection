@@ -29,7 +29,7 @@ export interface Mind {
   order: Order | null; /** Whom it is fighting, by id. */ foe: number; /** Seconds since it last saw them, and where. */ lost: number; fx: number; fy: number; fz: number;
   /** Seconds it has had them in its sights, which is how its aim settles. */ on: number; /** Where its aim is off, in radians. */ ex: number; ey: number;
   way: [number, number][]; /** Until it may look for a way again. */ wait: number; /** Where it was, to tell when it is stuck. */ sx: number; sz: number; stuck: number; /** Which side it strafes to, and for how long. */ side: number; turn: number; /** 0 to 1. */ skill: number;
-  /** What it means to be next time. */ plan: Role; yaw: number; pitch: number; hold: number;
+  /** What it means to be next time. */ plan: Role; yaw: number; pitch: number; /** Holding something to throw, for this much longer. */ hold: number; /** What it last decided to do. */ i: Input; /** Hurt enough to have gone home for a while. */ shy: boolean; /** Since its orders were last looked at. */ since: number;
 }
 
 export interface Fighter {
@@ -40,10 +40,10 @@ export interface Fighter {
   /** Seconds until each of these is over. */ wait: number; reload: number; melee: number; swap: number; stun: number;
   /** Seconds since the last of each. */ fired: number; hurt: number; struck: number; bit: number; air: number;
   /** Kick still to be worked off, in radians, and how far aim has opened up. */ kick: number; bloom: number;
-  crouch: boolean; aim: boolean; guard: boolean; /** Charging or dashing, and for how much longer. */ dash: number; dx: number; dz: number; /** On a wall. */ wall: boolean; gone: number; speed: number; /** The trigger was already down. */ held: boolean; altHeld: boolean; useT: number; working: boolean;
+  crouch: boolean; aim: boolean; guard: boolean; /** Charging or dashing, and for how much longer. */ dash: number; dx: number; dz: number; /** On a wall. */ wall: boolean; gone: number; speed: number; /** Which buttons were already down, one bit each. */ was: number; /** Seconds Use has been held. */ useT: number; working: boolean;
   dead: boolean; /** Seconds dead, or since growing began. */ t: number; /** In a cocoon, turning into something: seconds left. */ grow: number; next: Role; /** Which forward base to come back at, or 0 for the main one. */ spawn: number;
   perks: Perk[]; points: number; kills: number; deaths: number; score: number; /** Who did it. */ by: number; /** Bitten or gassed: seconds of it left. */ gas: number;
-  /** When each side last knew where this was. */ seen: [number, number]; mind: Mind; /** Sitting in the commander's chair. */ seat: boolean;
+  /** When each side last knew where this was. */ seen: [number, number]; mind: Mind; /** Sitting in the commander's chair. */ seat: boolean; /** Has chosen, and may come back as soon as there is room. */ ready: boolean;
 }
 
 export type Kind = 'base' | 'well' | 'spawn' | 'tech' | 'guard' | 'forward';
@@ -56,7 +56,7 @@ export interface Cloud { id: number; kind: 'smoke' | 'spore' | 'scan'; team: Tea
 
 export type Tech = 'arms1' | 'arms2' | 'arms3' | 'hide1' | 'hide2' | 'hide3' | 'jump' | 'launcher' | 'mines' | 'stalker' | 'brute' | 'mend';
 export interface Side { supply: number; tech: Tech[]; /** What is being worked on, and for how much longer. */ study: Tech | null; left: number; /** Seconds until the next body is ready. */ queue: number; /** The person giving orders, or 0 for the bot. */ boss: number; plan: number; kills: number; lost: number; /** Everything it has ever earned, for the final page. */ earned: number }
-/** What each place is up to. `power` is the strength left in its breaker, and 0 is dark. */
+/** What each place is up to. `power` is the strength left in its breaker. At 0 or less it is dark, and has that far to be mended. */
 export interface Ground { power: number; hurt: number }
 
 export type EventKind =

@@ -45,7 +45,7 @@ export const DASH = { energy: 27, speed: 19, secs: 0.19, wait: 0.5 };
 export const CHARGE = { speed: 11.5, energy: 32, dmg: 58, wreck: 180, secs: 2.8 };
 export const SPORES = { energy: 38, r: 3.4, secs: 6, dmg: 9 };
 export const GUARDING = { energy: 5, keep: 0.12, back: 0.35 };
-export const ENERGY = { rest: 24, grown: 1.35 };
+export const ENERGY = { rest: 20, grown: 1.35, breath: 15, sprint: 9, jet: 46 };
 export const HEAL = { bag: 26, mist: 15, self: 0.018, grown: 0.03, revive: 3.2, corpse: 14 };
 export const ARMOUR = { vest: 60, stops: 0.55 };
 export const PERKS: Record<Perk, { name: string; says: string; cost: number; needs?: Tech }> = {
@@ -90,7 +90,7 @@ export const RANKS = { arms: 0.1, hide: 0.08 };
 
 /** What a commander can throw in from above. */
 export const DROPS = { med: { cost: 3, heal: 55 }, ammo: { cost: 2 }, bloom: { cost: 3, heal: 70 }, scan: { cost: 6, r: 24, secs: 9 } };
-export const MONEY = { start: 45, /** Seconds for a base, and for each well, to earn one. */ base: 5, well: 5.5, points: 13, first: 12, most: 100, kill: 2, share: 0.09, wreck: 4, build: 3, capture: 3 };
+export const MONEY = { start: 45, /** Seconds for a base, and for each well, to earn one. */ base: 5, well: 5.5, points: 13, first: 12, most: 100, kill: 2, share: 0.012, wreck: 4, build: 3, capture: 3 };
 export const SPAWN = { wait: 5, base: 6.5, each: 0.55, safe: 1.5 };
 /** A match runs from afternoon into night, and after this many seconds everything starts to fail. */
 export const MATCH = { hour: 15.2, rate: 6.2 / 1500, late: 1500, fade: 230 };
@@ -99,4 +99,6 @@ export const LEVELS: Record<Level, { off: number; settle: number; notice: number
 /** Forgets it saw you after this long. */
 export const SEEN = 2.5;
 export const isForm = (r: Role): r is Form => r === 'skitter' || r === 'mason' || r === 'kite' || r === 'stalker' || r === 'brute';
+/** Everything in somebody's hands and pockets, in the order they are numbered. */
+export const kitOf = (f: { role: Role; perks: Perk[] }): Arm[] => [...ROLES[f.role].kit, ...(f.perks.includes('launcher') ? ['launcher' as const] : []), ...(f.perks.includes('mines') ? ['mine' as const] : [])];
 export type { Soldier };
