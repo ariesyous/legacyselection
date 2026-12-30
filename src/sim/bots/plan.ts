@@ -5,7 +5,7 @@ import { nearestPlace, PLACES } from '../map';
 import { command, fits } from '../orders';
 import { distance } from '../paths';
 import { nextRandom, range } from '../rng';
-import { BREAKER, KINDS, MATCH, PERKS, ROLES, TECHS } from '../tuning';
+import { BREAKER, KINDS, PERKS, ROLES, TECHS } from '../tuning';
 import { type Duty, type Fighter, type Kind, other, type Role, type Soldier, type Structure, type Team, type Tech, type World } from '../types';
 
 interface Goal { duty: Duty; x: number; z: number; target: number; place: number; worth: number; want: number; have: number; hands: boolean }
@@ -21,7 +21,7 @@ function goals(w: World, t: Team): Goal[] {
     else if (s.seen[t]) { if (s.kind === 'well') add('attack', s.x, s.z, s.place, 7.5, 4, s.id); else if (s.kind === 'forward') add('attack', s.x, s.z, s.place, 7, 3, s.id); else if (s.kind !== 'base') add('attack', s.x, s.z, s.place, 4.5, 3, s.id); }
   }
   // The other side's base is worth more the better things are going, and in the end it is all there is.
-  const edge = strength(w, t) / Math.max(1, strength(w, e)), press = (mine - theirs) * 1.1 + (edge - 1) * 5 + Math.max(0, w.time - 480) / 100 - Math.max(0, 420 - w.time) / 25 + (w.time > MATCH.late - 200 ? 6 : 0); for (const s of w.built) if (s.team === e && s.kind === 'base') { const weak = 1 - s.hp / infoOf(s).hp; add('attack', s.x, s.z, s.place, Math.max(0, 2 + press + weak * 12), press > 3 || weak > 0.25 ? size * 0.75 : 2, s.id); }
+  const edge = strength(w, t) / Math.max(1, strength(w, e)), press = (mine - theirs) * 1.1 + (edge - 1) * 5 + Math.max(0, w.time - 480) / 100 - Math.max(0, 420 - w.time) / 25 + Math.max(0, w.time - 1000) / 60; for (const s of w.built) if (s.team === e && s.kind === 'base') { const weak = 1 - s.hp / infoOf(s).hp; add('attack', s.x, s.z, s.place, Math.max(0, 2 + press + weak * 12), press > 3 || weak > 0.25 ? size * 0.75 : 2, s.id); }
   PLACES.forEach((p, i) => {
     const held = w.built.some((s) => s.kind === 'well' && s.place === i), near = reachOf(w, t, i), far = reachOf(w, e, i), ours = w.built.some((s) => s.team === t && s.place === i);
     if (!held) add('capture', p.well[0], p.well[1], i, 6.5 + (near < far ? 2 : 0), 2); else if (ours && Math.abs(near - far) < 160) add('defend', p.well[0], p.well[1], i, 3.2, 1);

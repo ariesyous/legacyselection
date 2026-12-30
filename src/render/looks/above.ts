@@ -5,7 +5,7 @@ import type { Shot } from '../shot';
 import type { Cam } from './cam';
 
 export class Above {
-  x = 0; z = 0; high = 46; private h = 46; private gx = 0; private gz = 0; private y = 0; tilt = 1.02; yaw = 0;
+  x = 0; z = 0; high = 38; private h = 38; private gx = 0; private gz = 0; private y = 0; tilt = 1.02; yaw = 0;
   go(x: number, z: number, now = false) { this.x = clamp(x, -HALF + 20, HALF - 20); this.z = clamp(z, -HALF + 20, HALF - 20); if (now) { this.gx = this.x; this.gz = this.z; this.y = footing(x, z); this.h = this.high; } }
   zoom(n: number) { this.high = clamp(this.high * 1.13 ** n, 20, 95); }
   move(x: number, z: number, dt: number) { const v = this.high * 1.15 * dt; this.go(this.x + x * v, this.z + z * v); }

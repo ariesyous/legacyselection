@@ -55,7 +55,7 @@ float powered(vec2 p){ float on = 1.0; for (int i = 0; i < ${PLACES.length}; i++
 float grown(vec3 w){ vec2 c = floor(w.xz * 12.0) / 12.0; float g = texture2D(growth, w.xz / 640.0 + 0.5).r; return g <= 0.0 ? 0.0 : g + (noise(c * 1.7 + floor(w.y * 6.0) * 0.3) * 0.6 + noise(c * 5.1) * 0.4 - 0.5) * 0.7; }
 vec3 flesh(vec3 w, vec3 n, out float glow){
   vec2 q = floor((abs(n.y) > 0.6 ? w.xz : vec2(w.x + w.z, w.y)) * 12.0) / 12.0; float v = abs(noise(q * 0.9) * 0.65 + noise(q * 2.3) * 0.35 - 0.5), k = noise(q * 3.1);
-  float beat = 0.55 + 0.45 * sin(floor(time * 6.0) / 6.0 * 2.2 + noise(q * 0.3) * 9.0); glow = v < 0.016 ? beat : 0.0;
+  float beat = 0.55 + 0.45 * sin(floor(time * 6.0) / 6.0 * 2.2 + noise(q * 0.3) * 9.0); glow = (v < 0.016 ? beat : 0.0) * (above > 0.5 ? 0.1 : 1.0); // From above it would drown out everything standing on it.
   return pow(mix(vec3(0.21, 0.12, 0.17), vec3(0.34, 0.17, 0.22), k) * (v < 0.05 ? 1.35 : 1.0), vec3(2.2));
 }
 float sunlit(vec3 w, float slack){

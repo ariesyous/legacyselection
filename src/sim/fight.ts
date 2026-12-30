@@ -3,7 +3,7 @@ import { open, ray } from './bodies';
 import { footing, PLACES } from './map';
 import { nextRandom, range } from './rng';
 import { alive, infoOf } from './land';
-import { ARMOUR, type ArmInfo, ARMS, BREAKER, GUARDING, isForm, LEAP, LEVELS, MELEE, MONEY, RANKS, ROLES } from './tuning';
+import { ARMOUR, type ArmInfo, ARMS, BREAKER, GUARDING, isForm, LEAP, LEVELS, MELEE, MONEY, RANKS, ROLES, dug } from './tuning';
 import { type Arm, clamp, type Fighter, type Shotkind, type Structure, type Team, type World, wrap } from './types';
 import { say } from './world';
 
@@ -28,7 +28,7 @@ export function fell(w: World, f: Fighter, by: Fighter | null, how: string) {
   w.feed.push({ a: by?.id ?? 0, b: f.id, how, t: 0 }); say(w, 'kill', f.x, f.y, f.z, by?.id ?? 0, f.team, how, [f.id, 0, 0]);
 }
 export function wreck(w: World, s: Structure, dmg: number, by: Fighter | null) {
-  if (s.hp <= 0) return; const d = dmg * (by ? might(w, by.team) : 1) * (s.done < 1 ? 1.5 : 1); if (s.hurt > 8 && s.done >= 1 && (s.kind === 'base' || s.kind === 'well')) say(w, 'alarm', s.x, s.y, s.z, s.id, s.team, s.kind); s.hp -= d; s.hurt = 0; if (by) pay(by, d * MONEY.share * 0.4);
+  if (s.hp <= 0) return; const d = dmg * (by ? might(w, by.team) : 1) * (s.done < 1 ? 1.5 : 1) / (s.kind === 'base' && s.done >= 1 && by ? dug(w.time) : 1); if (s.hurt > 8 && s.done >= 1 && (s.kind === 'base' || s.kind === 'well')) say(w, 'alarm', s.x, s.y, s.z, s.id, s.team, s.kind); s.hp -= d; s.hurt = 0; if (by) pay(by, d * MONEY.share * 0.4);
   if (s.hp > 0) return; w.built = w.built.filter((q) => q !== s); w.rev++; say(w, 'razed', s.x, s.y, s.z, by?.id ?? 0, s.team, s.kind); if (by) { pay(by, MONEY.wreck * (s.done >= 1 ? 1 : 0.3)); if (s.done >= 1) for (const f of w.fighters) if (f !== by && f.team === by.team && alive(f) && Math.hypot(f.x - s.x, f.z - s.z) < 28) pay(f, MONEY.wreck * 0.5); }
 }
 export function shortOut(w: World, i: number, dmg: number, by: Fighter | null) {
