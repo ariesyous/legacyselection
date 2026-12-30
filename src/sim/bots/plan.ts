@@ -5,7 +5,7 @@ import { nearestPlace, PLACES } from '../map';
 import { command, fits } from '../orders';
 import { distance } from '../paths';
 import { nextRandom, range } from '../rng';
-import { BREAKER, KINDS, PERKS, ROLES, TECHS } from '../tuning';
+import { BREAKER, KINDS, MATCH, PERKS, ROLES, TECHS } from '../tuning';
 import { type Duty, type Fighter, type Kind, other, type Role, type Soldier, type Structure, type Team, type Tech, type World } from '../types';
 
 interface Goal { duty: Duty; x: number; z: number; target: number; place: number; worth: number; want: number; have: number; hands: boolean }
@@ -17,7 +17,7 @@ const strength = (w: World, t: Team) => { let n = 0; for (const f of w.fighters)
 function goals(w: World, t: Team): Goal[] {
   const out: Goal[] = [], e = other(t), add = (duty: Duty, x: number, z: number, place: number, worth: number, want: number, target = 0, hands = false) => out.push({ duty, x, z, target, place, worth, want, have: 0, hands }); const mine = count(w, t, 'well', false), theirs = count(w, e, 'well', false), size = w.fighters.filter((f) => f.team === t).length;
   for (const s of w.built) {
-    if (s.team === t) { const hot = s.hurt < 9 && w.fighters.some((f) => f.team === e && alive(f) && Math.hypot(f.x - s.x, f.z - s.z) < 45); if (hot) add('defend', s.x, s.z, s.place, s.kind === 'base' ? 24 : s.kind === 'guard' ? 6 : 10, s.kind === 'base' ? size * 0.7 : 4, s.id); if (s.done < 1) add('build', s.x, s.z, s.place, s.kind === 'base' ? 11 : 9, t ? 1 : 2, s.id, true); else if (s.hp < infoOf(s).hp * 0.7) add('build', s.x, s.z, s.place, 5, 1, s.id, true); }
+    if (s.team === t) { const hot = s.hurt < 9 && w.fighters.some((f) => f.team === e && alive(f) && Math.hypot(f.x - s.x, f.z - s.z) < 45); if (hot) add('defend', s.x, s.z, s.place, s.kind === 'base' ? 24 : s.kind === 'guard' ? 6 : 10, s.kind === 'base' ? size * 0.7 : 4, s.id); if (s.done < 1) add('build', s.x, s.z, s.place, s.kind === 'base' ? 11 : 9, t ? 1 : 2, s.id, true); else if (s.hp < infoOf(s).hp * 0.7 && (s.kind !== 'base' || w.time < MATCH.mend)) add('build', s.x, s.z, s.place, 5, 1, s.id, true); }
     else if (s.seen[t]) { if (s.kind === 'well') add('attack', s.x, s.z, s.place, 7.5, 4, s.id); else if (s.kind === 'forward') add('attack', s.x, s.z, s.place, 7, 3, s.id); else if (s.kind !== 'base') add('attack', s.x, s.z, s.place, 4.5, 3, s.id); }
   }
   // The other side's base is worth more the better things are going, and in the end it is all there is.

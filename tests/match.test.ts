@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { able, become, buy, sit, stand } from '../src/sim/act';
+import { wreck } from '../src/sim/fight';
 import { count, grown, infoOf, lumpsOf } from '../src/sim/land';
 import { PLACES } from '../src/sim/map';
 import { command, fits } from '../src/sim/orders';
 import { route } from '../src/sim/paths';
-import { step } from '../src/sim/step';
+import { pace, step } from '../src/sim/step';
 import { ARMS, KINDS, kitOf, MATCH, ROLES } from '../src/sim/tuning';
 import { type Fighter, type Input, type Kind, REST, type Role, type Team, type World } from '../src/sim/types';
 import { newStructure, newWorld, outfit } from '../src/sim/world';
@@ -24,6 +25,8 @@ describe('a match', () => {
   it('goes a different way from another', () => { const run = (s: number) => { const w = fresh(s); for (let i = 0; i < 900; i++) step(w); return w.fighters.map((f) => f.x.toFixed(2)).join(); }; expect(run(5)).not.toBe(run(6)); });
   it('can be put away and picked up again', () => { const w = fresh(8); for (let i = 0; i < 600; i++) step(w); const q = JSON.parse(JSON.stringify(w)) as World; for (let i = 0; i < 600; i++) { step(w); step(q); } expect(JSON.stringify(q)).toBe(JSON.stringify(w)); });
   it('is won by destroying the last base', () => { const w = fresh(2); step(w); w.built.find((s) => s.team === 1 && s.kind === 'base')!.hp = 1; w.time = MATCH.late + 1; for (let i = 0; i < 30 && !w.over; i++) step(w); expect(w.over?.team).toBe(0); expect(w.built.some((s) => s.team === 1)).toBe(false); });
+  it('starts with bases that are hard to rush, and wears them down', () => { const hurt = (time: number) => { const w = fresh(2); step(w); w.time = time; const s = w.built.find((q) => q.team === 1 && q.kind === 'base')!, hp = s.hp; wreck(w, s, 100, w.fighters[0]); return hp - s.hp; }; expect(hurt(0)).toBeLessThan(15); expect(hurt(840)).toBeCloseTo(100, 0); expect(hurt(1400)).toBeGreaterThan(200); });
+  it('brings people back more slowly later on', () => { const w = fresh(2), early = pace(w, 0); w.time = MATCH.late; expect(pace(w, 0)).toBeGreaterThan(early * 2.5); });
   it('always ends, even if nobody attacks', () => { const w = fresh(2); w.fighters = []; w.time = MATCH.late; let n = 0; while (!w.over && n++ < 60 * MATCH.fade * 1.2) step(w); expect(w.over).toBeTruthy(); });
   it('has everybody up, busy and inside the valley after two minutes', () => { const w = fresh(4, 10); for (let i = 0; i < 7200; i++) step(w); for (const f of w.fighters) { expect(Math.abs(f.x)).toBeLessThan(320); expect(Math.abs(f.z)).toBeLessThan(320); expect(Number.isFinite(f.y + f.vx + f.vz + f.hp)).toBe(true); expect(f.gone).toBeGreaterThan(80); } expect(count(w, 0, 'well') + count(w, 1, 'well')).toBeGreaterThan(3); });
 });
