@@ -5,7 +5,7 @@ import { nearestPlace, PLACES } from '../map';
 import { command, fits } from '../orders';
 import { distance } from '../paths';
 import { nextRandom, range } from '../rng';
-import { KINDS, MATCH, PERKS, ROLES, TECHS } from '../tuning';
+import { BREAKER, KINDS, MATCH, PERKS, ROLES, TECHS } from '../tuning';
 import { type Duty, type Fighter, type Kind, other, type Role, type Soldier, type Structure, type Team, type Tech, type World } from '../types';
 
 interface Goal { duty: Duty; x: number; z: number; target: number; place: number; worth: number; want: number; have: number; hands: boolean }
@@ -17,11 +17,11 @@ const strength = (w: World, t: Team) => { let n = 0; for (const f of w.fighters)
 function goals(w: World, t: Team): Goal[] {
   const out: Goal[] = [], e = other(t), add = (duty: Duty, x: number, z: number, place: number, worth: number, want: number, target = 0, hands = false) => out.push({ duty, x, z, target, place, worth, want, have: 0, hands }); const mine = count(w, t, 'well', false), theirs = count(w, e, 'well', false), size = w.fighters.filter((f) => f.team === t).length;
   for (const s of w.built) {
-    if (s.team === t) { const hot = s.hurt < 9 && w.fighters.some((f) => f.team === e && alive(f) && Math.hypot(f.x - s.x, f.z - s.z) < 45); if (hot) add('defend', s.x, s.z, s.place, s.kind === 'base' ? 19 : s.kind === 'guard' ? 6 : 10, s.kind === 'base' ? size * 0.7 : 4, s.id); if (s.done < 1) add('build', s.x, s.z, s.place, s.kind === 'base' ? 11 : 9, t ? 1 : 2, s.id, true); else if (s.hp < infoOf(s).hp * 0.7) add('build', s.x, s.z, s.place, 5, 1, s.id, true); }
+    if (s.team === t) { const hot = s.hurt < 9 && w.fighters.some((f) => f.team === e && alive(f) && Math.hypot(f.x - s.x, f.z - s.z) < 45); if (hot) add('defend', s.x, s.z, s.place, s.kind === 'base' ? 24 : s.kind === 'guard' ? 6 : 10, s.kind === 'base' ? size * 0.7 : 4, s.id); if (s.done < 1) add('build', s.x, s.z, s.place, s.kind === 'base' ? 11 : 9, t ? 1 : 2, s.id, true); else if (s.hp < infoOf(s).hp * 0.7) add('build', s.x, s.z, s.place, 5, 1, s.id, true); }
     else if (s.seen[t]) { if (s.kind === 'well') add('attack', s.x, s.z, s.place, 7.5, 4, s.id); else if (s.kind === 'forward') add('attack', s.x, s.z, s.place, 7, 3, s.id); else if (s.kind !== 'base') add('attack', s.x, s.z, s.place, 4.5, 3, s.id); }
   }
   // The other side's base is worth more the better things are going, and in the end it is all there is.
-  const edge = strength(w, t) / Math.max(1, strength(w, e)), press = (mine - theirs) * 1.1 + (edge - 1) * 5 + Math.max(0, w.time - 420) / 110 + (w.time > MATCH.late - 200 ? 6 : 0); for (const s of w.built) if (s.team === e && s.kind === 'base') { const weak = 1 - s.hp / infoOf(s).hp; add('attack', s.x, s.z, s.place, Math.max(0, 2 + press + weak * 12), press > 3 || weak > 0.25 ? size * 0.75 : 2, s.id); }
+  const edge = strength(w, t) / Math.max(1, strength(w, e)), press = (mine - theirs) * 1.1 + (edge - 1) * 5 + Math.max(0, w.time - 480) / 100 - Math.max(0, 420 - w.time) / 25 + (w.time > MATCH.late - 200 ? 6 : 0); for (const s of w.built) if (s.team === e && s.kind === 'base') { const weak = 1 - s.hp / infoOf(s).hp; add('attack', s.x, s.z, s.place, Math.max(0, 2 + press + weak * 12), press > 3 || weak > 0.25 ? size * 0.75 : 2, s.id); }
   PLACES.forEach((p, i) => {
     const held = w.built.some((s) => s.kind === 'well' && s.place === i), near = reachOf(w, t, i), far = reachOf(w, e, i), ours = w.built.some((s) => s.team === t && s.place === i);
     if (!held) add('capture', p.well[0], p.well[1], i, 6.5 + (near < far ? 2 : 0), 2); else if (ours && Math.abs(near - far) < 160) add('defend', p.well[0], p.well[1], i, 3.2, 1);
@@ -31,11 +31,12 @@ function goals(w: World, t: Team): Goal[] {
 }
 const over = (w: World, f: Fighter): boolean => {
   const o = f.mind.order!; if (o.target) { const s = w.built.find((q) => q.id === o.target); if (!s) return true; if (o.duty === 'build' && s.done >= 1 && s.hp >= infoOf(s).hp * 0.98) return true; if (o.duty === 'defend' && !o.hand && s.hurt > 14) return true; }
-  if (o.duty === 'power') return w.ground[o.place]?.power > 380; if (o.duty === 'raid') return w.ground[o.place]?.power <= 0; if (o.hand) return (o.duty === 'move' || o.duty === 'attack') && !o.target && Math.hypot(o.x - f.x, o.z - f.z) < 5 && f.mind.since > 25; return false;
+  if (o.duty === 'power') return w.ground[o.place]?.power > BREAKER.hp * 0.9; if (o.duty === 'raid') return w.ground[o.place]?.power <= 0; if (o.hand) return (o.duty === 'move' || o.duty === 'attack') && !o.target && Math.hypot(o.x - f.x, o.z - f.z) < 5 && f.mind.since > 25; return false;
 };
 function assign(w: World, t: Team) {
-  const list = goals(w, t), mine = w.fighters.filter((f) => f.team === t && f.bot && !f.dead && !f.seat);
-  for (const f of mine) { const o = f.mind.order; f.mind.since++; if (o && (over(w, f) || (!o.hand && f.mind.since > 16))) f.mind.order = null; }
+  // A person is given the same suggestions as everyone else, and is free to ignore them.
+  const list = goals(w, t), mine = w.fighters.filter((f) => f.team === t && !f.dead && !f.seat);
+  for (const f of mine) { const o = f.mind.order; f.mind.since++; if (o && (over(w, f) || (!o.hand && f.mind.since > (f.bot ? 16 : 45)))) f.mind.order = null; }
   for (const f of mine) { const o = f.mind.order; if (o && !o.hand) { const g = list.find((q) => q.duty === o.duty && q.target === o.target && q.place === o.place); if (g) g.have++; else f.mind.order = null; } }
   for (const f of mine) {
     if (f.mind.order) continue; const hands = f.role === 'engineer' || f.role === 'mason'; let best: Goal | null = null, top = -1e9;

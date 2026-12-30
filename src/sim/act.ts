@@ -4,7 +4,7 @@ import { clamp, STEP } from './maths';
 import { footing, PLACES, wading } from './map';
 import { alive, grown, infoOf, lumpsOf, working } from './land';
 import { bite, eyeOf, lob, pay, pounce, shoot, wound, wreck } from './fight';
-import { ARMS, BREAKER, BUILD, CHARGE, DASH, ENERGY, HEAL, isForm, KINDS, kitOf, LEAP, MELEE, MONEY, PERKS, ROLES, SPORES } from './tuning';
+import { ARMS, BREAKER, BUILD, CHARGE, DASH, ENERGY, HEAL, isForm, KINDS, kitOf, LEAP, MATCH, MELEE, MONEY, PERKS, ROLES, SPORES } from './tuning';
 import { type Fighter, type Input, type Perk, type Role, type Structure, type World, wrap } from './types';
 import { outfit, say } from './world';
 
@@ -32,7 +32,7 @@ export function offer(w: World, f: Fighter): { what: 'build' | 'mend' | 'power' 
 }
 function labour(w: World, f: Fighter, rate: number, reach: number): boolean {
   const s = chore(w, f, reach); if (s) {
-    if (s.done < 1) raise(w, s, rate, f); else s.hp = Math.min(infoOf(s).hp, s.hp + BUILD.mend * rate * STEP); if (w.tick % 9 === 0) { const l = Math.hypot(s.x - f.x, s.z - f.z) || 1, r = infoOf(s).r; say(w, 'work', s.x - ((s.x - f.x) / l) * r, s.y + 0.8, s.z - ((s.z - f.z) / l) * r, f.id, f.team); } return true;
+    if (s.done < 1) raise(w, s, rate, f); else if (s.kind !== 'base' || w.time < MATCH.late) s.hp = Math.min(infoOf(s).hp, s.hp + BUILD.mend * rate * STEP); if (w.tick % 9 === 0) { const l = Math.hypot(s.x - f.x, s.z - f.z) || 1, r = infoOf(s).r; say(w, 'work', s.x - ((s.x - f.x) / l) * r, s.y + 0.8, s.z - ((s.z - f.z) / l) * r, f.id, f.team); } return true;
   }
   if (f.team) return false; const i = fuse(w, f); if (i < 0) return false; const g = w.ground[i], p = PLACES[i], was = g.power; g.power = Math.min(BREAKER.hp, g.power + BREAKER.mend * rate * STEP); if (w.tick % 9 === 0) say(w, 'work', p.breaker[0], footing(p.breaker[0], p.breaker[1]) + 1.2, p.breaker[1], f.id, 0);
   if (was <= 0 && g.power > 0) { g.power = BREAKER.hp * 0.5; pay(f, MONEY.capture); say(w, 'lit', p.breaker[0], footing(p.breaker[0], p.breaker[1]), p.breaker[1], f.id, i, p.name); } return true;

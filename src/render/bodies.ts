@@ -49,7 +49,7 @@ export class Bodies {
     }
     this.shown = []; for (const r of ALL) { const c = this.crowds[r]; if (!c.n) continue; c.mesh.thinInstanceCount = c.n; c.mesh.thinInstanceBufferUpdated('who'); this.shown.push(c.mesh); }
     // Then your own.
-    this.held = null; this.muzzle = null; const h = this.hold; if (cam.hands && h) { this.held = this.grip(h.role, h.arm); const { pose, moved } = handPose({ ...h, time }); solve(this.data, MINE * BONE_W * 4, pose, 1, HAND_JOINTS, moved); if (!isForm(h.role)) { const m = muzzleAt(h, moved, pose), e = s.eye, r = s.right, u = s.up, v = s.fwd; this.muzzle = [0, 1, 2].map((i) => e[i] + r[i] * m[0] + u[i] * m[1] + v[i] * m[2]) as [number, number, number]; } }
+    this.held = null; this.muzzle = null; const h = this.hold; if (cam.hands && h) { this.held = this.grip(h.role, h.arm); const { pose, moved } = handPose({ ...h, time }); solve(this.data, MINE * BONE_W * 4, pose, 1, HAND_JOINTS, moved); if (!isForm(h.role)) { const m = muzzleAt(h, moved, pose), e = s.eye, r = s.right, u = s.up, v = s.fwd; this.muzzle = [0, 1, 2].map((i) => e[i] + r[i] * m[0] * 0.84 + u[i] * m[1] * 0.84 + v[i] * m[2]) as [number, number, number]; } }
     this.bones.update(this.data);
   }
   /** Where your own gun ends, if you have one. */ get tip() { return this.muzzle; }

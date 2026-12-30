@@ -13,15 +13,15 @@ export const ROLES: Record<Role, RoleInfo> = {
   marks: man({ name: 'Marksman', says: 'One round, long way. Whatever you see through the scope, your side sees too.', hp: 90, kit: ['sniper', 'pistol', 'smoke'] }),
   medic: man({ name: 'Medic', says: 'Heals with the bag, and gets the fallen back on their feet. Hold Use beside them.', hp: 105, walk: 4.9, run: 7.1, kit: ['smg', 'medkit', 'smoke'] }),
   engineer: man({ name: 'Engineer', says: 'Builds what the commander plans, mends the power, and lays mines.', hp: 105, kit: ['pdw', 'welder', 'mine'] }),
-  skitter: { name: 'Skitter', says: 'Small, fast and free. Runs up walls, leaps on people and bites.', hp: 78, walk: 6.2, run: 8.2, jump: 6.4, r: 0.4, tall: 0.85, eye: 0.62, fov: 1.35, kit: ['bite'], cost: 0, grow: 1.5, climb: 6, balls: [{ f: 0, y: 0.5, r: 0.31 }, { f: -0.36, y: 0.5, r: 0.24 }, { f: 0.52, y: 0.56, r: 0.23, head: true }] },
+  skitter: { name: 'Skitter', says: 'Small, fast and free. Runs up walls, leaps on people and bites.', hp: 85, walk: 6.3, run: 8.6, jump: 6.4, r: 0.4, tall: 0.85, eye: 0.62, fov: 1.35, kit: ['bite'], cost: 0, grow: 1.5, climb: 6, balls: [{ f: 0, y: 0.5, r: 0.31 }, { f: -0.36, y: 0.5, r: 0.24 }, { f: 0.52, y: 0.56, r: 0.23, head: true }] },
   mason: { name: 'Mason', says: 'Grows and mends whatever the Seam builds, and spits bile that eats steel.', hp: 150, walk: 4.8, run: 6, jump: 5.2, r: 0.46, tall: 0.95, eye: 0.7, fov: 1.25, kit: ['spit'], cost: 8, grow: 3, balls: [{ f: 0, y: 0.5, r: 0.42 }, { f: -0.45, y: 0.5, r: 0.32 }, { f: 0.52, y: 0.48, r: 0.24, head: true }] },
-  kite: { name: 'Kite', says: 'Flies. Spikes from above, and a cloud of spores for anyone who holds still.', hp: 105, walk: 7.5, run: 9.6, jump: 5, r: 0.45, tall: 0.8, eye: 0.62, fov: 1.3, kit: ['spikes'], cost: 16, grow: 4, fly: true, balls: [{ f: 0, y: 0.55, r: 0.32 }, { f: -0.4, y: 0.55, r: 0.2 }, { f: 0.45, y: 0.58, r: 0.2, head: true }] },
-  stalker: { name: 'Stalker', says: 'Two long blades that turn bullets aside, and a dash to get them where they are needed.', hp: 215, walk: 6.3, run: 6.3, jump: 6.6, r: 0.42, tall: 1.95, eye: 1.78, fov: 1.25, kit: ['blades'], cost: 34, grow: 5, needs: 'stalker', balls: [{ f: 0, y: 0.45, r: 0.28 }, { f: 0, y: 1.0, r: 0.34 }, { f: 0.05, y: 1.45, r: 0.38 }, { f: 0.3, y: 1.85, r: 0.22, head: true }] },
+  kite: { name: 'Kite', says: 'Flies. Spikes from above, and a cloud of spores for anyone who holds still.', hp: 115, walk: 7.5, run: 9.7, jump: 5, r: 0.45, tall: 0.8, eye: 0.62, fov: 1.3, kit: ['spikes'], cost: 16, grow: 4, fly: true, balls: [{ f: 0, y: 0.55, r: 0.32 }, { f: -0.4, y: 0.55, r: 0.2 }, { f: 0.45, y: 0.58, r: 0.2, head: true }] },
+  stalker: { name: 'Stalker', says: 'Two long blades that turn bullets aside, and a dash to get them where they are needed.', hp: 232, walk: 6.5, run: 6.5, jump: 6.6, r: 0.42, tall: 1.95, eye: 1.78, fov: 1.25, kit: ['blades'], cost: 34, grow: 5, needs: 'stalker', balls: [{ f: 0, y: 0.45, r: 0.28 }, { f: 0, y: 1.0, r: 0.34 }, { f: 0.05, y: 1.45, r: 0.38 }, { f: 0.3, y: 1.85, r: 0.22, head: true }] },
   brute: { name: 'Brute', says: 'A walking rockfall. Breaks turrets, breakers and command posts, and charges through people.', hp: 760, walk: 4.5, run: 4.5, jump: 5, r: 0.95, tall: 2.3, eye: 1.95, fov: 1.2, kit: ['gore'], cost: 55, grow: 8, needs: 'brute', balls: [{ f: 0.2, y: 1.35, r: 0.82 }, { f: -0.7, y: 1.2, r: 0.68 }, { f: 0.3, y: 0.55, r: 0.55 }, { f: 1.35, y: 1.35, r: 0.42, head: true }] },
 };
 
 export interface ArmInfo { name: string; how: 'ray' | 'throw' | 'bite' | 'tool'; dmg: number; /** Seconds from one to the next. */ rate: number; mag: number; spare: number; reload: number; /** Radians off true, from the hip and when aiming. */ hip: number; aim: number; /** What each round adds to that, and the most it can add. */ bloom: number; kick: number; pellets: number; /** Full strength to here, and 45% of it by there. */ near: number; far: number; /** Holding the trigger keeps it going. */ auto: boolean; /** Against things that were built. */ wreck: number; head: number; zoom: number; /** Seam weapons cost energy instead of rounds. */ energy?: number; /** For teeth: how far, and how wide in radians. */ reach?: number; wide?: number; /** For what flies: metres a second, and how wide it bursts. */ speed?: number; burst?: number }
-const ray = (o: Partial<ArmInfo> & Pick<ArmInfo, 'name' | 'dmg' | 'rate' | 'mag' | 'spare'>): ArmInfo => ({ how: 'ray', reload: 2, hip: 0.024, aim: 0.004, bloom: 0.0035, kick: 0.012, pellets: 1, near: 30, far: 80, auto: true, wreck: 0.5, head: 1.7, zoom: 1.35, ...o });
+const ray = (o: Partial<ArmInfo> & Pick<ArmInfo, 'name' | 'dmg' | 'rate' | 'mag' | 'spare'>): ArmInfo => ({ how: 'ray', reload: 2, hip: 0.024, aim: 0.004, bloom: 0.0035, kick: 0.012, pellets: 1, near: 30, far: 80, auto: true, wreck: 0.66, head: 1.7, zoom: 1.35, ...o });
 const thrown = (name: string, dmg: number, mag: number, o: Partial<ArmInfo> = {}): ArmInfo => ({ ...ray({ name, dmg, rate: 0.9, mag, spare: 0 }), how: 'throw', auto: false, wreck: 1.2, speed: 15, burst: 5, zoom: 1, ...o });
 const teeth = (name: string, dmg: number, rate: number, energy: number, reach: number, wide: number, wreck: number): ArmInfo => ({ ...ray({ name, dmg, rate, mag: 0, spare: 0 }), how: 'bite', energy, reach, wide, wreck, zoom: 1 });
 export const ARMS: Record<Arm, ArmInfo> = {
@@ -35,7 +35,7 @@ export const ARMS: Record<Arm, ArmInfo> = {
   launcher: thrown('Launcher', 100, 6, { rate: 0.85, spare: 12, reload: 4.2, speed: 34, burst: 4.4, wreck: 2.6, kick: 0.05, zoom: 1.25 }),
   grenade: thrown('Grenade', 115, 2, { burst: 5.6, wreck: 1.6 }), charge: thrown('Charge', 150, 2, { burst: 5.2, wreck: 5, speed: 8 }), smoke: thrown('Smoke', 0, 2, { burst: 0 }), mine: thrown('Mine', 135, 3, { burst: 4.2, speed: 5, wreck: 1 }),
   welder: { ...ray({ name: 'Welder', dmg: 7, rate: 0.12, mag: 0, spare: 0 }), how: 'tool', reach: 2.6, wide: 0.9, zoom: 1 }, medkit: { ...ray({ name: 'Medical bag', dmg: 0, rate: 0.12, mag: 0, spare: 0 }), how: 'tool', reach: 3.2, wide: 0.8, zoom: 1 },
-  bite: teeth('Bite', 27, 0.42, 4, 1.75, 0.75, 1), blades: teeth('Blades', 62, 0.56, 6, 2.3, 1, 0.9), gore: teeth('Gore', 82, 0.82, 0, 2.6, 1.05, 3.1),
+  bite: teeth('Bite', 28, 0.42, 4, 1.75, 0.75, 1), blades: teeth('Blades', 62, 0.56, 6, 2.3, 1, 0.9), gore: teeth('Gore', 82, 0.82, 0, 2.6, 1.05, 3.1),
   spikes: ray({ name: 'Spikes', dmg: 9, rate: 0.1, mag: 0, spare: 0, energy: 3, hip: 0.02, near: 14, far: 40, kick: 0.003, wreck: 0.6, zoom: 1, head: 1.4 }),
   spit: thrown('Bile', 26, 0, { rate: 0.7, energy: 13, speed: 20, burst: 2.2, wreck: 3, auto: true }),
 };
@@ -55,7 +55,7 @@ export const PERKS: Record<Perk, { name: string; says: string; cost: number; nee
 export interface KindInfo { name: string; says: string; cost: number; hp: number; r: number; tall: number; /** How long it takes one builder. */ secs: number; most: number; /** How far growth spreads from it. */ reach: number }
 export const KINDS: Record<Team, Record<Kind, KindInfo>> = {
   0: {
-    base: { name: 'Command post', says: 'Lose the last of these and the valley is lost. Goes only where there is room for it.', cost: 60, hp: 2600, r: 2.7, tall: 3.2, secs: 34, most: 5, reach: 0 },
+    base: { name: 'Command post', says: 'Lose the last of these and the valley is lost. Goes only where there is room for it.', cost: 60, hp: 4200, r: 2.7, tall: 3.2, secs: 34, most: 5, reach: 0 },
     well: { name: 'Pump', says: 'Sits on a well and earns supply for the side and points for everyone on it.', cost: 10, hp: 620, r: 1.2, tall: 2.6, secs: 10, most: 13, reach: 0 },
     spawn: { name: 'Barracks', says: 'Gets people back into the fight sooner.', cost: 18, hp: 800, r: 2, tall: 2.6, secs: 12, most: 4, reach: 0 },
     tech: { name: 'Armoury', says: 'Research happens here, and soldiers can refill and buy things beside it.', cost: 20, hp: 850, r: 1.7, tall: 2.5, secs: 14, most: 3, reach: 0 },
@@ -63,7 +63,7 @@ export const KINDS: Record<Team, Record<Kind, KindInfo>> = {
     forward: { name: 'Relay', says: 'Soldiers can come back here instead of at the post. Runs on its own battery.', cost: 16, hp: 480, r: 0.95, tall: 3, secs: 10, most: 4, reach: 0 },
   },
   1: {
-    base: { name: 'Heart', says: 'Kill the last of these and the Seam goes back to sleep.', cost: 60, hp: 2900, r: 2.4, tall: 4, secs: 44, most: 5, reach: 25 },
+    base: { name: 'Heart', says: 'Kill the last of these and the Seam goes back to sleep.', cost: 60, hp: 4600, r: 2.4, tall: 4, secs: 44, most: 5, reach: 25 },
     well: { name: 'Root', says: 'Drinks from a well: supply for the side and points for everyone in it.', cost: 10, hp: 640, r: 1.1, tall: 2.6, secs: 14, most: 13, reach: 13 },
     spawn: { name: 'Eggs', says: 'More of us, sooner.', cost: 16, hp: 560, r: 1.6, tall: 1.6, secs: 14, most: 4, reach: 11 },
     tech: { name: 'Crucible', says: 'Where the Seam learns new shapes.', cost: 20, hp: 760, r: 1.4, tall: 3, secs: 18, most: 3, reach: 11 },
@@ -74,8 +74,8 @@ export const KINDS: Record<Team, Record<Kind, KindInfo>> = {
 /** The post's own guns and the thorn's spines. */
 export const GUARD: Record<Team, { dmg: number; rate: number; range: number }> = { 0: { dmg: 8, rate: 0.17, range: 26 }, 1: { dmg: 14, rate: 0.36, range: 24 } };
 /** How fast things go up: seconds of work a second, from each kind of hand. The Seam's own grow slowly by themselves. */
-export const BUILD = { engineer: 1, soldier: 0.45, mason: 1.3, alone: 0.5, mend: 42, gap: 1.6 };
-export const BREAKER = { hp: 420, mend: 60 };
+export const BUILD = { engineer: 1.6, soldier: 0.7, mason: 1.3, alone: 0.33, mend: 42, gap: 1.6 };
+export const BREAKER = { hp: 600, mend: 60 };
 
 export interface TechInfo { name: string; says: string; team: Team | -1; cost: number; secs: number; needs?: Tech }
 export const TECHS: Record<Tech, TechInfo> = {

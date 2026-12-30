@@ -33,11 +33,14 @@ function flood(x: number, z: number, map: Uint8Array): Uint32Array {
 export const TABLES = PLACES.map((p) => flood(p.x + (p.base ? p.base[0] - p.x : 0), p.z + (p.base ? p.base[1] - p.z : 0) , COST));
 /** The same for the widest bodies, made the first time one of them wants to go there. */
 const BROAD: (Uint32Array | undefined)[] = [];
+const broad = (place: number) => (BROAD[place] ??= flood(PLACES[place].x + (PLACES[place].base ? PLACES[place].base![0] - PLACES[place].x : 0), PLACES[place].z + (PLACES[place].base ? PLACES[place].base![1] - PLACES[place].z : 0), WIDE));
+/** Make one of the wide tables if any are missing, so that they are ready before they are wanted. */
+export function warm() { const i = PLACES.findIndex((_, n) => !BROAD[n]); if (i >= 0) broad(i); }
 /** Roughly how many metres of walking it is to a place, or Infinity if there is no way. */
 export const distance = (place: number, x: number, z: number) => { const c = nearest(x, z, COST), v = c < 0 ? 0xffffffff : TABLES[place][c]; return v === 0xffffffff ? Infinity : v / 10; };
 /** Which way to go from here to get to a place, looking a few squares ahead so that nobody walks like a chess piece. */
 export function heading(place: number, x: number, z: number, side = 0, wide = false): [number, number] | null {
-  const COST = wide ? WIDE : SLIM, t = wide ? (BROAD[place] ??= flood(PLACES[place].x + (PLACES[place].base ? PLACES[place].base![0] - PLACES[place].x : 0), PLACES[place].z + (PLACES[place].base ? PLACES[place].base![1] - PLACES[place].z : 0), WIDE)) : TABLES[place]; let c = cell(z) * N + cell(x); if (!COST[c]) { c = nearest(x, z, COST); if (c < 0) return null; if (t[c] === 0xffffffff) return null; return [metre(c % N) - x, metre((c / N) | 0) - z]; } if (t[c] === 0xffffffff) return null;
+  const COST = wide ? WIDE : SLIM, t = wide ? broad(place) : TABLES[place]; let c = cell(z) * N + cell(x); if (!COST[c]) { c = nearest(x, z, COST); if (c < 0) return null; if (t[c] === 0xffffffff) return null; return [metre(c % N) - x, metre((c / N) | 0) - z]; } if (t[c] === 0xffffffff) return null;
   let far = c; for (let n = 0; n < 7; n++) { let best = far, v = t[far]; for (let k = 0; k < 8; k++) { const [s, , a, b] = STEPS[(k + side) % 8], q = far + s; if (t[q] < v && COST[q] && (!a || !b || (COST[far + a] && COST[far + b * N]))) { v = t[q]; best = q; } } if (best === far) break; if (n > 1 && !straight(c, best, COST)) break; far = best; }
   return [metre(far % N) - x, metre((far / N) | 0) - z];
 }

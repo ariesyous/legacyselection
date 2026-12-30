@@ -80,7 +80,7 @@ export class View {
     const eye = new FreeCamera('all', new Vector3(0, 0, -1), s); eye.inputs.clear(); eye.layerMask = 0xffffffff; s.activeCamera = cam;
 
     const tiles = makeTextures(s), mat = (name: string, shader = name, two = false) => { const m = material(s, name, shader, two); this.everything.push(m); return m; };
-    const solid = mat('solid'), leafy = mat('leafy', 'solid', true), figure = mat('figure'), hand = mat('hand'), land = mat('land'), creek = mat('creek', 'creek', true), sky = mat('sky', 'sky', true), puff = mat('puff', 'puff', true), shade = mat('shade', 'shade', true), figshade = mat('figshade', 'figshade', true);
+    const solid = mat('solid'), built = mat('built', 'solid'), leafy = mat('leafy', 'solid', true), figure = mat('figure'), hand = mat('hand'), land = mat('land'), creek = mat('creek', 'creek', true), sky = mat('sky', 'sky', true), puff = mat('puff', 'puff', true), shade = mat('shade', 'shade', true), figshade = mat('figshade', 'figshade', true);
 
     // The valley. Each place is a mesh of its own, so that it costs nothing while it is behind you.
     const { walls, roofs } = raiseAll(() => new Geo()); for (const p of PROPS) prop(walls[nearestPlace(p.x, p.z)], p);
@@ -88,7 +88,7 @@ export class View {
     const marks = [...walls, ...roofs].flatMap((g) => g.marks); this.flames = marks.filter((m) => m.kind === 'lamp').map((m) => ({ ...m, at: PLACES.findIndex((p) => Math.hypot(p.x - m.x, p.z - m.z) < p.edge) }));
     this.walls = walls.filter((g) => !g.empty).map((g, i) => tile(g, 'walls' + i)); this.roofs = roofs.filter((g) => !g.empty).map((g, i) => tile(g, 'roofs' + i));
     this.land = makeLand(s); this.water = makeWater(s); this.grass = new Grass(s); for (const t of this.land) t.mesh.material = land; this.water.material = creek; this.grass.mesh.material = leafy;
-    this.forest = makeForest(s); this.bodies = new Bodies(s, figure, hand); this.works = new Works(s, solid);
+    this.forest = makeForest(s); this.bodies = new Bodies(s, figure, hand); this.works = new Works(s, built); feed([solid, leafy], { clean: 0 }); feed([built], { clean: 1 });
     const dome = new Geo().ball(0, 0, 0, 1, 1, 1, { c: 0xffffff }, { n: 12 }).build('dome', s); dome.material = sky; sky.disableDepthWrite = true; this.dome = dome;
     this.puffs = makePuffs(s, marks); this.puffs.material = puff; this.sparks = new Sparks(s); this.sparks.mesh.material = mat('spark', 'spark', true);
 
@@ -172,7 +172,7 @@ export class View {
     });
     const power = PLACES.flatMap((p, i) => [p.x, p.z, p.edge, w.ground[i].power > 0 ? 1 : 0]); for (const m of this.everything) m.setArray4('power', power);
     // The sun's own drawing uses its own point of view.
-    feed(this.everything.filter((m) => m.name === 'shade' || m.name === 'figshade'), { VP: u.m }); this.bodies.dress();
+    feed(this.everything.filter((m) => m.name === 'shade' || m.name === 'figshade'), { VP: u.m }); this.bodies.dress(0.84);
     this.lamps(above ? mx : cam.x + Math.sin(cam.yaw) * 9, above ? mz : cam.z + Math.cos(cam.yaw) * 9, l, time, w, [...this.works.lamps, ...this.sparks.lamps]);
 
     // The valley is large, so only what is in front of the camera is handed over at all.

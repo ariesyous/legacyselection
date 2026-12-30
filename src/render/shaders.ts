@@ -45,7 +45,7 @@ uniform vec3 eye; uniform vec3 fwd; uniform vec3 focus; uniform float persp;
 uniform vec3 sunDir; uniform vec3 sunCol; uniform vec3 skyCol; uniform vec3 dirtCol; uniform vec3 fogCol; uniform vec4 fogP;
 uniform vec4 lampP[${LAMPS}]; uniform vec3 lampC[${LAMPS}];
 uniform mat4 sunVP; uniform sampler2D sunMap; uniform float time; uniform float wet; uniform float rain; uniform float night;
-uniform vec2 anchor; uniform float above; uniform vec4 power[${PLACES.length}]; uniform vec4 torchP; uniform vec3 torchD; uniform sampler2D growth;
+uniform vec2 anchor; uniform float above; uniform vec4 power[${PLACES.length}]; uniform vec4 torchP; uniform vec3 torchD; uniform sampler2D growth; uniform float clean;
 layout(location = 0) out vec4 oC; layout(location = 1) out vec4 oN;
 ${HASH}
 float unpack(vec4 c){ return dot(c, vec4(1.0, 1.0 / 255.0, 1.0 / 65025.0, 1.0 / 16581375.0)); }
@@ -127,7 +127,7 @@ void main(){
       c = mix(c + skyCol * 0.1, vec3(1.35, 0.86, 0.48) * (0.55 + 0.55 * pane) * (0.92 + 0.08 * sin(floor(time * 7.0) + home * 40.0)), on); wetness = 0.18 * (1.0 - on);
     } else if (kind < 2.5) { c = mix(c, vC.rgb * vC.rgb * mix(1.1, 3.6, smoothstep(0.1, 0.7, night + fogP.z * 0.5)), on_); }
     else if (kind < 3.5) { float f = 0.7 + 0.3 * sin(floor(time * 8.0) / 8.0 * 3.0 + vS.x + vW.y * 2.0); c += vC.rgb * vC.rgb * (0.5 + 1.6 * f); }
-    float gr = grown(vW); if (gr > 0.5) { float gl; vec3 fl = flesh(vW, n, gl); c = lit(fl, n, vW, vW + n * 0.06, 0.0009, 0.0, 0.5) + vec3(0.55, 0.16, 1.1) * gl; wetness = 0.1; }
+    float gr = clean > 0.5 ? 0.0 : grown(vW); if (gr > 0.5) { float gl; vec3 fl = flesh(vW, n, gl); c = lit(fl, n, vW, vW + n * 0.06, 0.0009, 0.0, 0.5) + vec3(0.55, 0.16, 1.1) * gl; wetness = 0.1; }
   }
   oC = vec4(haze(c, vW), wetness);
 }`;
@@ -151,7 +151,7 @@ void main(){ // vS is (hurt, hidden, picked out)
   vec3 c = lit(alb, n, vW, vW + n * 0.05, 0.0009, 0.12, kind < 6.5 ? 0.9 : 0.0);
   if (kind > 2.5 && kind < 3.5) c += vC.rgb * vC.rgb * (1.2 + 0.7 * sin(floor(time * 8.0) / 8.0 * 4.0 + vW.y * 3.0));
   if (kind > 1.5 && kind < 2.5) c = vC.rgb * vC.rgb * 2.2;
-  c = mix(c, vec3(1.3, 0.5, 0.4), vS.x * 0.6); c += alb * vS.z + vec3(0.02, 0.03, 0.04) * vS.z;
+  c = mix(c, vec3(0.95, 0.17, 0.11), vS.x * 0.55); c += alb * vS.z + vec3(0.02, 0.03, 0.04) * vS.z;
   oN = vec4(n, vD); oC = vec4(haze(c, vW), 0.0);
 }`;
 // What is in your own hands. It lives in front of the eye, and in a thin slice of depth all of its own, so that it never goes into a wall.

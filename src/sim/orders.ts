@@ -2,7 +2,7 @@
 import { clear } from './bodies';
 import { count, grown, infoOf, lumpsOf, working } from './land';
 import { footing, nearestPlace, PLACES, wading } from './map';
-import { BUILD, DROPS, KINDS, ROLES, TECHS } from './tuning';
+import { BUILD, DROPS, KINDS, MATCH, ROLES, TECHS } from './tuning';
 import type { Duty, Kind, Team, Tech, World } from './types';
 import { newStructure, say } from './world';
 
@@ -16,7 +16,7 @@ export function snap(kind: Kind, x: number, z: number): [number, number] { if (k
 export function fits(w: World, team: Team, kind: Kind, x: number, z: number): string {
   const info = KINDS[team][kind], i = nearestPlace(x, z), p = PLACES[i];
   if (kind === 'well') { if (Math.hypot(p.well[0] - x, p.well[1] - z) > 0.5) return 'Goes on a well'; if (w.built.some((s) => s.kind === 'well' && s.place === i)) return 'Something is on that well already'; }
-  else if (kind === 'base') { if (!p.base || Math.hypot(p.base[0] - x, p.base[1] - z) > 0.5) return 'Only the five big sites have room'; if (w.built.some((s) => s.kind === 'base' && s.place === i)) return 'There is one here already'; }
+  else if (kind === 'base') { if (w.time > MATCH.late) return 'Too late for another'; if (!p.base || Math.hypot(p.base[0] - x, p.base[1] - z) > 0.5) return 'Only the five big sites have room'; if (w.built.some((s) => s.kind === 'base' && s.place === i)) return 'There is one here already'; }
   else {
     if (Math.hypot(p.x - x, p.z - z) > p.edge) return 'Too far from anywhere'; if (wading(x, z)) return 'Not in the water'; const y = footing(x, z); for (let a = 0; a < 6; a++) if (Math.abs(footing(x + Math.sin(a * 1.047) * info.r, z + Math.cos(a * 1.047) * info.r) - y) > 0.7) return 'The ground is too steep';
     // A gap is always left all the way round, so nothing that is built can ever close a way through.

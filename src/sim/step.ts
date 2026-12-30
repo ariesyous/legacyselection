@@ -47,7 +47,7 @@ function drops(w: World) {
 function structures(w: World) {
   for (const s of w.built) {
     s.hurt += STEP; if (s.busy > 0) s.busy -= STEP; const i = infoOf(s);
-    if (s.team === 1) { if (s.done < 1) raise(w, s, BUILD.alone, null); else { if (s.reach < i.reach) s.reach = Math.min(i.reach, s.reach + 0.35 * STEP); if (s.hp < i.hp && s.hurt > 6) s.hp = Math.min(i.hp, s.hp + i.hp * 0.004 * STEP * (w.sides[1].tech.includes('mend') ? 2 : 1)); } }
+    if (s.team === 1) { if (s.done < 1) raise(w, s, BUILD.alone, null); else { if (s.reach < i.reach) s.reach = Math.min(i.reach, s.reach + 0.35 * STEP); if (s.hp < i.hp && s.hurt > 6 && !(s.kind === 'base' && w.time > MATCH.late)) s.hp = Math.min(i.hp, s.hp + i.hp * 0.004 * STEP * (w.sides[1].tech.includes('mend') ? 2 : 1)); } }
     if (s.kind !== 'guard' || !working(w, s)) { s.foe = 0; continue; } const g = GUARD[s.team], y = s.y + 1.2; s.wait -= STEP;
     if ((w.tick + s.id) % 14 === 0) { let far = g.range, foe = 0; for (const f of w.fighters) { if (f.team === s.team || !alive(f)) continue; const d = Math.hypot(f.x - s.x, f.z - s.z) - (f.id === s.foe ? 3 : 0); if (d < far && open({ x: s.x, y, z: s.z }, { x: f.x, y: f.y + tallOf(f) * 0.6, z: f.z }) && !smoky(w, s.x, s.z, f.x, f.z)) { far = d; foe = f.id; } } if (foe && !s.foe) { s.wait = 0.45; say(w, 'turret', s.x, y, s.z, s.id, s.team); } s.foe = foe; }
     const f = s.foe ? byId(w, s.foe) : null; if (!f || !alive(f) || s.wait > 0) continue; s.wait = g.rate; const d = Math.hypot(f.x - s.x, f.z - s.z), true_ = nextRandom(w) < clamp(0.92 - d * 0.014 - f.speed * 0.022, 0.25, 0.9), hy = f.y + tallOf(f) * 0.55, m = true_ ? 0 : 0.7, to: [number, number, number] = [f.x + range(w, -m, m), hy + range(w, -m, m), f.z + range(w, -m, m)];
