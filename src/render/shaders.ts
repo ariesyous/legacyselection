@@ -2,7 +2,7 @@ import '@babylonjs/core/Shaders/ShadersInclude/instancesDeclaration';
 import '@babylonjs/core/Shaders/ShadersInclude/instancesVertex';
 import { ShaderStore } from '@babylonjs/core/Engines/shaderStore';
 import { BONES } from './bones';
-import { PLACES } from '../sim/map';
+import { HALF, PLACES } from '../sim/map';
 
 const S = ShaderStore.ShadersStore;
 export const LAMPS = 16;
@@ -52,7 +52,7 @@ float unpack(vec4 c){ return dot(c, vec4(1.0, 1.0 / 255.0, 1.0 / 65025.0, 1.0 / 
 // Whether the lights are on here. Each place has its own breaker.
 float powered(vec2 p){ float on = 1.0; for (int i = 0; i < ${PLACES.length}; i++) if (distance(p, power[i].xy) < power[i].z) on = power[i].w; return on; }
 // How thick the Seam has grown here, ragged at the edges by whole pixels.
-float grown(vec3 w){ vec2 c = floor(w.xz * 12.0) / 12.0; float g = texture2D(growth, w.xz / 640.0 + 0.5).r; return g <= 0.0 ? 0.0 : g + (noise(c * 1.7 + floor(w.y * 6.0) * 0.3) * 0.6 + noise(c * 5.1) * 0.4 - 0.5) * 0.7; }
+float grown(vec3 w){ vec2 c = floor(w.xz * 12.0) / 12.0; float g = texture2D(growth, w.xz / ${HALF * 2}.0 + 0.5).r; return g <= 0.0 ? 0.0 : g + (noise(c * 1.7 + floor(w.y * 6.0) * 0.3) * 0.6 + noise(c * 5.1) * 0.4 - 0.5) * 0.7; }
 vec3 flesh(vec3 w, vec3 n, out float glow){
   vec2 q = floor((abs(n.y) > 0.6 ? w.xz : vec2(w.x + w.z, w.y)) * 12.0) / 12.0; float v = abs(noise(q * 0.9) * 0.65 + noise(q * 2.3) * 0.35 - 0.5), k = noise(q * 3.1);
   float beat = 0.55 + 0.45 * sin(floor(time * 6.0) / 6.0 * 2.2 + noise(q * 0.3) * 9.0); glow = (v < 0.016 ? beat : 0.0) * (above > 0.5 ? 0.1 : 1.0); // From above it would drown out everything standing on it.
@@ -391,7 +391,7 @@ void main(){
     col *= 1.0 - drop * 0.42 * edges * near; col *= 1.0 + fold * (1.0 - drop) * 0.38 * edges * near;
   }
   // What the commander's side cannot see just now is drawn like an old photograph.
-  if (veil > 0.0 && !sky) { float s = smoothstep(0.25, 0.75, texture2D(growth, w.xz / 640.0 + 0.5).g + (b4(gl_FragCoord.xy + anchor) - 0.5) * 0.2); col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))) * vec3(0.3, 0.36, 0.46), col, s); }
+  if (veil > 0.0 && !sky) { float s = smoothstep(0.25, 0.75, texture2D(growth, w.xz / ${HALF * 2}.0 + 0.5).g + (b4(gl_FragCoord.xy + anchor) - 0.5) * 0.2); col = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))) * vec3(0.3, 0.36, 0.46), col, s); }
   if (shafts > 0.0) {
     float len = persp > 0.5 ? min(sky ? 60.0 : d, 45.0) : 14.0, sum = 0.0; vec3 a = persp > 0.5 ? eye : w - fwd * len, b = persp > 0.5 ? at(vUV, len) : w; float j = b4(gl_FragCoord.xy + anchor);
     for (int i = 0; i < 14; i++) { vec3 q = mix(a, b, (float(i) + j) / 14.0); vec4 p = sunVP * vec4(q, 1.0); vec3 s = p.xyz * 0.5 + 0.5; if (s.x < 0.0 || s.y < 0.0 || s.x > 1.0 || s.y > 1.0) sum += 0.6; else sum += step(s.z, unpack(texture2D(sunMap, s.xy)) + 0.002) * (0.55 + 0.45 * noise(q.xz * 0.3 + time * 0.1)) * smoothstep(14.0, 1.0, q.y); }

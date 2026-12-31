@@ -15,8 +15,8 @@ const TILES = 16, WIDE = SPAN / TILES;
 export function makeLand(scene: Scene): Tile[] {
   const out: Tile[] = [], e = 1;
   for (let b = 0; b < TILES; b++) for (let a = 0; a < TILES; a++) {
-    const x0 = -HALF + a * WIDE, z0 = -HALF + b * WIDE, cx = x0 + WIDE / 2, cz = z0 + WIDE / 2, wild = Math.abs(cx) > 300 || Math.abs(cz) > 260;
-    const cuts = wild ? 20 : WIDE, step = WIDE / cuts, n = cuts + 3, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), idx: number[] = [];
+    const x0 = -HALF + a * WIDE, z0 = -HALF + b * WIDE, cx = x0 + WIDE / 2, cz = z0 + WIDE / 2, wild = Math.abs(cx) > 212 || Math.abs(cz) > 205;
+    const cuts = wild ? 15 : WIDE, step = WIDE / cuts, n = cuts + 3, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), idx: number[] = [];
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const u = clamp(i - 1, 0, cuts), v = clamp(j - 1, 0, cuts), hem = i === 0 || j === 0 || i === n - 1 || j === n - 1, x = x0 + u * step, z = z0 + v * step, k = (j * n + i) * 3, dx = ground(x - e, z) - ground(x + e, z), dz = ground(x, z - e) - ground(x, z + e), l = Math.hypot(dx, 2 * e, dz);
       pos.set([x, ground(x, z) - (hem ? 2.5 : 0), z], k); nor.set([dx / l, (2 * e) / l, dz / l], k); if (i < n - 1 && j < n - 1) { const q = j * n + i; idx.push(q, q + 1, q + n + 1, q, q + n + 1, q + n); }
@@ -28,7 +28,7 @@ export function makeLand(scene: Scene): Tile[] {
 /** The creek and the lake it comes out of. */
 export function makeWater(scene: Scene): Mesh {
   const pos: number[] = [], nor: number[] = [], col: number[] = [], idx: number[] = [], cols = [-1.35, -0.8, 0, 0.8, 1.35], put = (x: number, y: number, z: number, edge: number) => { pos.push(x, y, z); nor.push(0, 1, 0); col.push(edge, 0, 0, 1); }; let r = 0;
-  for (let z = -HALF; z <= 226; z += 2, r++) for (const c of cols) put(riverX(z) + c * RIVER * 0.82, WATER, z, Math.abs(c) > 1 ? 1 : Math.abs(c) * 0.5); for (let j = 0; j < r - 1; j++) for (let i = 0; i < 4; i++) { const a = j * 5 + i, b = a + 5; idx.push(a, b, b + 1, a, b + 1, a + 1); }
+  for (let z = -HALF; z <= LAKE.z - 36; z += 2, r++) for (const c of cols) put(riverX(z) + c * RIVER * 0.82, WATER, z, Math.abs(c) > 1 ? 1 : Math.abs(c) * 0.5); for (let j = 0; j < r - 1; j++) for (let i = 0; i < 4; i++) { const a = j * 5 + i, b = a + 5; idx.push(a, b, b + 1, a, b + 1, a + 1); }
   const at = pos.length / 3, n = 40, rings = [0.3, 0.6, 0.86, 1, 1.12]; put(LAKE.x, WATER + 0.02, LAKE.z, 0); for (const k of rings) for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; put(LAKE.x + Math.sin(a) * LAKE.rx * k, WATER + 0.02, LAKE.z + Math.cos(a) * LAKE.rz * k, k > 1 ? 0.9 : k > 0.9 ? 0.7 : k * 0.5); }
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; idx.push(at, at + 1 + i, at + 1 + j); for (let k = 0; k < rings.length - 1; k++) { const a = at + 1 + k * n; idx.push(a + i, a + n + i, a + n + j, a + i, a + n + j, a + j); } }
   const m = new Mesh('creek', scene), d = new VertexData(); d.positions = pos; d.normals = nor; d.colors = col; d.indices = idx; d.applyToMesh(m); return still(m);

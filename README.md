@@ -34,7 +34,7 @@ You play alone, with bots filling both sides: 12 each by default, and anything f
 
 ## How to win
 
-Destroy every command post, or every heart. There are thirteen places in the valley, each with a well that earns supply for the side and points for you, and five of them have room for another base. Bases are hard to hurt early on and wear down as the match goes on, nobody can mend one after 17 minutes, and coming back to life takes longer and longer. After 25 minutes everything starts to fail, faster for whoever holds fewer wells, so every match ends.
+Destroy every command post, or every heart. There are eleven places in the valley, each with a well that earns supply for the side and points for you, and five of them have room for another base. Bases are hard to hurt early on and wear down as the match goes on, nobody can mend one after 17 minutes, and coming back to life takes longer and longer. After 25 minutes everything starts to fail, faster for whoever holds fewer wells, so every match ends.
 
 **Taking command.** Walk into the command post or up to the heart and press E. Now you look down on the valley: select people and send them, choose what gets built and what gets researched, and drop supplies on whoever needs them. You only see what your side can see. Time slows while you sit there, if you like. Press E again to get up and go back to being one of them. When nobody is in the chair, a bot commands, under the same rules as you.
 

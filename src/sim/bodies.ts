@@ -1,5 +1,5 @@
 /** How bodies get about: standing on things, bumping into them, climbing them, and what a straight line would hit. */
-import { BLOCKS, type Block, footing, ground, HALF, POSTS, type Post } from './map';
+import { BLOCKS, type Block, FIELD, footing, ground, HALF, POSTS, type Post } from './map';
 import { beyond } from './map';
 import { clamp, STEP } from './maths';
 
@@ -47,7 +47,7 @@ export function settle(o: { x: number; y: number; z: number }, r: number, tall: 
     }
     for (const q of lumps) { if (q.y + q.tall <= over || q.y >= top) continue; const dx = o.x - q.x, dz = o.z - q.z, d = Math.hypot(dx, dz), m = r + q.r; if (d < m && d > 1e-6) { hit = true; o.x = q.x + (dx / d) * m; o.z = q.z + (dz / d) * m; hx += dx / d; hz += dz / d; } }
   }
-  const out = beyond(o.x, o.z); if (out > 0) { const sx = Math.max(Math.abs(o.x) - 238, 0) * Math.sign(o.x), sz = Math.max(Math.abs(o.z) - 188, 0) * Math.sign(o.z), l = Math.hypot(sx, sz) || 1; o.x -= (sx / l) * out; o.z -= (sz / l) * out; }
+  const out = beyond(o.x, o.z); if (out > 0) { const sx = Math.max(Math.abs(o.x) - FIELD.x, 0) * Math.sign(o.x), sz = Math.max(Math.abs(o.z) - FIELD.z, 0) * Math.sign(o.z), l = Math.hypot(sx, sz) || 1; o.x -= (sx / l) * out; o.z -= (sz / l) * out; }
   return hit ? [hx, hz] : null;
 }
 

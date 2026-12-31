@@ -30,7 +30,7 @@ const side = (): Side => ({ supply: MONEY.start, tech: [], study: null, left: 0,
 export function newWorld(o: Setup): World {
   const w: World = { tick: 0, time: 0, rng: (o.seed * 2654435761) >>> 0 || 1, seed: o.seed, nextId: 1, level: o.level, you: 0, fighters: [], built: [], shells: [], drops: [], clouds: [], ground: PLACES.map(() => ({ power: BREAKER.hp, hurt: 99 })), sides: [side(), side()], sky: { hour: MATCH.hour, rain: 0, fog: 0.05, wet: 0 }, storm: 0, events: [], rev: 0, over: null, feed: [] };
   // The two sides never start next door to each other.
-  const sites = PLACES.map((_, i) => i).filter((i) => PLACES[i].base); let a = 0, b = 0; if (o.starts) [a, b] = o.starts; else { a = pick(w, sites); const far = sites.filter((i) => Math.hypot(PLACES[i].x - PLACES[a].x, PLACES[i].z - PLACES[a].z) > 240); b = pick(w, far.length ? far : sites.filter((i) => i !== a)); }
+  const sites = PLACES.map((_, i) => i).filter((i) => PLACES[i].base); let a = 0, b = 0; if (o.starts) [a, b] = o.starts; else { a = pick(w, sites); const far = sites.filter((i) => Math.hypot(PLACES[i].x - PLACES[a].x, PLACES[i].z - PLACES[a].z) > 150); b = pick(w, far.length ? far : sites.filter((i) => i !== a)); }
   ([[0, a], [1, b]] as [Team, number][]).forEach(([t, i]) => { const p = PLACES[i]; newStructure(w, t, 'base', p.base![0], p.base![1], i, 1); newStructure(w, t, 'well', p.well[0], p.well[1], i, 1); if (t) w.ground[i].power = -BREAKER.hp; });
   for (const t of [0, 1] as Team[]) for (let i = 0; i < o.size; i++) { const f = newFighter(w, t, i, !(t === o.team && !i)); if (!f.bot) w.you = f.id; else f.next = OPENING[t][i % OPENING[t].length]; w.fighters.push(f); }
   w.storm = range(w, 240, 700); return w;

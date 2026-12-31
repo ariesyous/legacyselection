@@ -24,8 +24,8 @@ function goals(w: World, t: Team): Goal[] {
   const edge = strength(w, t) / Math.max(1, strength(w, e)), press = (mine - theirs) * 1.1 + (edge - 1) * 5 + Math.max(0, w.time - 480) / 100 - Math.max(0, 420 - w.time) / 25 + Math.max(0, w.time - 1000) / 60; for (const s of w.built) if (s.team === e && s.kind === 'base') { const weak = 1 - s.hp / infoOf(s).hp; add('attack', s.x, s.z, s.place, Math.max(0, 2 + press + weak * 12), press > 3 || weak > 0.25 ? size * 0.75 : 2, s.id); }
   PLACES.forEach((p, i) => {
     const held = w.built.some((s) => s.kind === 'well' && s.place === i), near = reachOf(w, t, i), far = reachOf(w, e, i), ours = w.built.some((s) => s.team === t && s.place === i);
-    if (!held) add('capture', p.well[0], p.well[1], i, 6.5 + (near < far ? 2 : 0), 2); else if (ours && Math.abs(near - far) < 160) add('defend', p.well[0], p.well[1], i, 3.2, 1);
-    if (t === 0 && w.ground[i].power <= 0 && !grown(w, p.breaker[0], p.breaker[1]) && (near < far + 120 || ours)) add('power', p.breaker[0], p.breaker[1], i, ours ? 9 : 6, 1, 0, true); if (t === 1 && w.ground[i].power > 0 && w.built.some((s) => s.team === 0 && s.place === i && s.kind !== 'base')) add('raid', p.breaker[0], p.breaker[1], i, 6, 2);
+    if (!held) add('capture', p.well[0], p.well[1], i, 6.5 + (near < far ? 2 : 0), 2); else if (ours && Math.abs(near - far) < 100) add('defend', p.well[0], p.well[1], i, 3.2, 1);
+    if (t === 0 && w.ground[i].power <= 0 && !grown(w, p.breaker[0], p.breaker[1]) && (near < far + 80 || ours)) add('power', p.breaker[0], p.breaker[1], i, ours ? 9 : 6, 1, 0, true); if (t === 1 && w.ground[i].power > 0 && w.built.some((s) => s.team === 0 && s.place === i && s.kind !== 'base')) add('raid', p.breaker[0], p.breaker[1], i, 6, 2);
   });
   return out;
 }
@@ -41,7 +41,7 @@ function assign(w: World, t: Team) {
   for (const f of mine) {
     if (f.mind.order) continue; const hands = f.role === 'engineer' || f.role === 'mason'; let best: Goal | null = null, top = -1e9;
     for (const g of list) {
-      if (g.hands && t === 1 && !hands) continue; const d = g.place >= 0 ? distance(g.place, f.x, f.z) : Math.hypot(g.x - f.x, g.z - f.z); let s = g.worth * (g.have < g.want ? 1 : 0.35 / (1 + g.have - g.want)) - d / 62;
+      if (g.hands && t === 1 && !hands) continue; const d = g.place >= 0 ? distance(g.place, f.x, f.z) : Math.hypot(g.x - f.x, g.z - f.z); let s = g.worth * (g.have < g.want ? 1 : 0.35 / (1 + g.have - g.want)) - d / 45;
       if (g.hands) s += hands ? 7 : g.have ? -6 : -1.5; else if (hands) s -= g.duty === 'attack' ? 4 : 1.5; if (f.role === 'brute' || f.role === 'breach') s += g.duty === 'attack' ? 2 : 0; if (f.role === 'marks') s += g.duty === 'defend' ? 1.5 : 0; if (f.role === 'medic') s += g.have > 1 ? 2 : -1; if (g.duty === 'attack' && g.have > 0 && g.have < g.want) s += 1.4; s += ((f.id * 31 + (w.tick / 60 | 0) * 7) % 10) * 0.14; if (s > top) { top = s; best = g; }
     }
     if (best) { best.have++; f.mind.order = { duty: best.duty, x: best.x, z: best.z, target: best.target, place: best.place, hand: false }; f.mind.since = 0; f.mind.way = []; }

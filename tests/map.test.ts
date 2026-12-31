@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { clear, drift, floorAt, ray } from '../src/sim/bodies';
 import { BUILDINGS, footing, ground, PLACES, turned, TREES, wading } from '../src/sim/map';
+import { ROLES } from '../src/sim/tuning';
 import { costAt, distance, heading, route } from '../src/sim/paths';
 
 describe('the valley', () => {
-  it('has thirteen places, five of which can hold a base, laid out fairly', () => {
-    expect(PLACES.length).toBe(13); expect(PLACES.filter((p) => p.base).length).toBe(5);
+  it('has eleven places, five of which can hold a base, laid out fairly', () => {
+    expect(PLACES.length).toBe(11); expect(PLACES.filter((p) => p.base).length).toBe(5);
     for (const p of PLACES) expect(PLACES.some((q) => Math.hypot(q.x + p.x, q.z + p.z) < 12)).toBe(true);
-    expect(TREES.length).toBeGreaterThan(700);
+    expect(TREES.length).toBeGreaterThan(400);
   });
   it('has room for a base and a pump where they go, and a breaker you can reach', () => {
     for (const p of PLACES) { expect(clear(p.well[0], p.well[1], 1.5), p.id + ' well').toBe(true); if (p.base) expect(clear(p.base[0], p.base[1], 3.6), p.id + ' base').toBe(true); expect([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => clear(p.breaker[0] + a * 1.3, p.breaker[1] + b * 1.3, 0.4)), p.id + ' breaker').toBe(true); }
   });
   it('can be walked from any place to any other, and it is about as far for both sides', () => {
-    PLACES.forEach((p, i) => { for (const q of PLACES) { const d = distance(i, q.well[0], q.well[1]); expect(d, `${q.id} to ${p.id}`).toBeLessThan(900); } });
+    PLACES.forEach((p, i) => { for (const q of PLACES) { const d = distance(i, q.well[0], q.well[1]); expect(d, `${q.id} to ${p.id}`).toBeLessThan(480); } });
     const [school, pit] = ['school', 'pit'].map((id) => PLACES.findIndex((p) => p.id === id)); for (const p of PLACES) { const o = PLACES.find((q) => Math.hypot(q.x + p.x, q.z + p.z) < 12)!, a = distance(school, p.x, p.z), b = distance(pit, o.x, o.z); expect(Math.abs(a - b), p.id).toBeLessThan(55); }
+  });
+  it('is small enough that nobody spends the match running', () => {
+    const bases = PLACES.map((p, i) => ({ p, i })).filter((q) => q.p.base), secs = (a: number, b: number) => distance(a, PLACES[b].x, PLACES[b].z) / ROLES.rifle.run;
+    for (const a of bases) { const s = bases.filter((b) => b !== a).map((b) => secs(b.i, a.i)); expect(Math.min(...s), a.p.id).toBeGreaterThan(18); expect(Math.min(...s), a.p.id).toBeLessThan(32); expect(Math.max(...s), a.p.id).toBeLessThan(60); }
   });
   it('lets you into every building through a door', () => {
     for (const b of BUILDINGS) { if (b.look === 'canopy') continue; const ok = b.open.filter((o) => !o.window).some((o) => { const [u, v] = o.side === 0 ? [o.at, b.d / 2] : o.side === 2 ? [o.at, -b.d / 2] : o.side === 1 ? [b.w / 2, o.at] : [-b.w / 2, o.at], k = 1 + 1.2 / Math.hypot(u, v), out = turned(b, u * k + (o.side % 2 ? 0 : 0), v * k), way = route(out[0], out[1], b.x, b.z, [], false, 4000); return !!way && Math.hypot(way.at(-1)![0] - b.x, way.at(-1)![1] - b.z) < 4; }); expect(ok, `${b.name} at ${b.x},${b.z}`).toBe(true); }

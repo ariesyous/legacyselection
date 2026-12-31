@@ -6,7 +6,7 @@ import { SEEN } from '../sim/tuning';
 import type { Fighter, World } from '../sim/types';
 import { art, HUE } from './dom';
 
-const SIZE = 320; let paper: HTMLCanvasElement | null = null;
+const SIZE = HALF; let paper: HTMLCanvasElement | null = null;
 /** The land itself never changes, so it is only drawn once: two metres to a dot, lit from the north-west. */
 function land(): HTMLCanvasElement {
   if (paper) return paper; const c = (paper = document.createElement('canvas')); c.width = c.height = SIZE; const g = c.getContext('2d')!, im = g.createImageData(SIZE, SIZE), h = new Float32Array(SIZE * SIZE), at = (i: number) => (i + 0.5) * 2 - HALF; for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) h[j * SIZE + i] = ground(at(i), -at(j));

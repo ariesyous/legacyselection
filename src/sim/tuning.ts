@@ -56,7 +56,7 @@ export interface KindInfo { name: string; says: string; cost: number; hp: number
 export const KINDS: Record<Team, Record<Kind, KindInfo>> = {
   0: {
     base: { name: 'Command post', says: 'Lose the last of these and the valley is lost. Goes only where there is room for it.', cost: 60, hp: 4200, r: 2.7, tall: 3.2, secs: 34, most: 5, reach: 0 },
-    well: { name: 'Pump', says: 'Sits on a well and earns supply for the side and points for everyone on it.', cost: 10, hp: 620, r: 1.2, tall: 2.6, secs: 10, most: 13, reach: 0 },
+    well: { name: 'Pump', says: 'Sits on a well and earns supply for the side and points for everyone on it.', cost: 10, hp: 620, r: 1.2, tall: 2.6, secs: 10, most: 11, reach: 0 },
     spawn: { name: 'Barracks', says: 'Gets people back into the fight sooner.', cost: 18, hp: 800, r: 2, tall: 2.6, secs: 12, most: 4, reach: 0 },
     tech: { name: 'Armoury', says: 'Research happens here, and soldiers can refill and buy things beside it.', cost: 20, hp: 850, r: 1.7, tall: 2.5, secs: 14, most: 3, reach: 0 },
     guard: { name: 'Turret', says: 'Shoots what it can see, as long as the power is on.', cost: 12, hp: 420, r: 0.65, tall: 1.4, secs: 8, most: 14, reach: 0 },
@@ -64,7 +64,7 @@ export const KINDS: Record<Team, Record<Kind, KindInfo>> = {
   },
   1: {
     base: { name: 'Heart', says: 'Kill the last of these and the Seam goes back to sleep.', cost: 60, hp: 4600, r: 2.4, tall: 4, secs: 44, most: 5, reach: 25 },
-    well: { name: 'Root', says: 'Drinks from a well: supply for the side and points for everyone in it.', cost: 10, hp: 640, r: 1.1, tall: 2.6, secs: 14, most: 13, reach: 13 },
+    well: { name: 'Root', says: 'Drinks from a well: supply for the side and points for everyone in it.', cost: 10, hp: 640, r: 1.1, tall: 2.6, secs: 14, most: 11, reach: 13 },
     spawn: { name: 'Eggs', says: 'More of us, sooner.', cost: 16, hp: 560, r: 1.6, tall: 1.6, secs: 14, most: 4, reach: 11 },
     tech: { name: 'Crucible', says: 'Where the Seam learns new shapes.', cost: 20, hp: 760, r: 1.4, tall: 3, secs: 18, most: 3, reach: 11 },
     guard: { name: 'Thorn', says: 'Spits spines at anyone it can feel walking.', cost: 12, hp: 400, r: 0.65, tall: 1.4, secs: 10, most: 14, reach: 7 },
@@ -88,7 +88,7 @@ export const TECHS: Record<Tech, TechInfo> = {
 export const SEAM_WORDS: Partial<Record<Tech, string>> = { arms1: 'Sharper', arms2: 'Sharper still', arms3: 'Sharpest', hide1: 'Harder', hide2: 'Harder still', hide3: 'Hardest' };
 /** Guns gain more from numbers, and from good aim, than teeth do. So creatures take less from each hit in a big match, and more in a small one: `at` is the size where it evens out, and `hide` how steeply it goes.
  *  Supply, turrets, building and what buildings can take are all set for twelve a side, so `earn`, `guard`, `grow` and `tough` shrink or stretch them to fit. */
-export const CROWD = { at: 11, hide: 0.5, earn: 0.6, guard: 0.7, grow: 0.7, tough: 0.5 };
+export const CROWD = { at: 8.5, hide: 0.5, earn: 0.6, guard: 0.7, grow: 0.7, tough: 0.5 };
 export const crowd = (fighters: number, by: number) => (Math.max(2, fighters) / 24) ** by;
 export const RANKS = { arms: 0.1, hide: 0.08 };
 
@@ -99,7 +99,7 @@ export const SPAWN = { wait: 5, base: 6.5, each: 0.55, safe: 1.5, /** How many t
 /** A match runs from afternoon into night, and after this many seconds everything starts to fail. */
 export const MATCH = { hour: 15.2, rate: 6.2 / 1500, late: 1500, fade: 230, /** After this nobody can mend a base, so every blow counts. */ mend: 1020 };
 /** Bases shrug off this many times less at the start, wear down to ordinary, and go on wearing. So nobody loses to a rush, and nobody hides for ever. */
-export const DUG = { first: 9, plain: 840, last: 0.35, worn: 1300 };
+export const DUG = { first: 9, plain: 900, last: 0.4, worn: 1360 };
 export const dug = (time: number) => time < DUG.plain ? DUG.first + (1 - DUG.first) * (time / DUG.plain) : Math.max(DUG.last, 1 + (DUG.last - 1) * ((time - DUG.plain) / (DUG.worn - DUG.plain)));
 /** Radians its aim is off by, how fast that settles, seconds before it notices, how far it sees, and how well it thinks, and `soft`, what creatures take from each hit. */
 export const LEVELS: Record<Level, { off: number; settle: number; notice: number; sight: number; skill: number; hurt: number; soft: number }> = { easy: { off: 0.12, settle: 1.1, notice: 0.75, sight: 42, skill: 0.25, hurt: 0.7, soft: 1.4 }, normal: { off: 0.075, settle: 1.9, notice: 0.42, sight: 55, skill: 0.6, hurt: 1, soft: 1 }, hard: { off: 0.045, settle: 3, notice: 0.22, sight: 68, skill: 1, hurt: 1, soft: 0.93 } };

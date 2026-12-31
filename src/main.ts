@@ -7,7 +7,7 @@ import { Eyes } from './render/looks/eyes';
 import { lightAt } from './render/light';
 import { View } from './render/view';
 import { stand } from './sim/act';
-import { footing, PLACES } from './sim/map';
+import { footing, HALF, PLACES } from './sim/map';
 import { ARMS, kitOf } from './sim/tuning';
 import { warm } from './sim/paths';
 import { step } from './sim/step';
@@ -57,12 +57,12 @@ function start() {
     if (f && state !== 'title') { if (wasDead && !f.dead) { hands.yaw = f.yaw; hands.pitch = 0; hud.useKey = hands.pad ? 'X' : 'E'; if (deploy.open) { deploy.hide(); hands.take(); } } wasDead = f.dead; if (state === 'play' && deploy.open) deploy.frame(world, f); hud.useKey = hands.pad ? 'X' : 'E'; }
     if ((state === 'title' || deploy.open) && (warmed -= dt) <= 0) { warmed = 0.25; warm(); }
     if (!f) { // A slow walk round the valley, one place at a time.
-      tour += dt; const p = PLACES[[4, 7, 6, 2, 9, 12][Math.floor(tour / 14) % 6]], a = tour * 0.045 + p.x, r = 26, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r; cam = { x, y: Math.max(footing(x, z), p.y) + 7.5, z, yaw: a + Math.PI - 0.42, pitch: -0.16, roll: 0, fov: 0.95, above: false, who: 0, hands: false, jumped: Math.floor(tour / 14) !== Math.floor((tour - dt) / 14) }; view.bodies.hold = null;
+      tour += dt; const p = PLACES[[4, 7, 6, 2, 8, 10][Math.floor(tour / 14) % 6]], a = tour * 0.045 + p.x, r = 26, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r; cam = { x, y: Math.max(footing(x, z), p.y) + 7.5, z, yaw: a + Math.PI - 0.42, pitch: -0.16, roll: 0, fov: 0.95, above: false, who: 0, hands: false, jumped: Math.floor(tour / 14) !== Math.floor((tour - dt) / 14) }; view.bodies.hold = null;
     } else if (seated) { table.frame(world, view, dt); cam = table.above.cam(dt, side, f.id); view.bodies.hold = null; }
     else { cam = eyes.update(world, f, k, dt, time, hands.yaw, hands.pitch, hands.swing, night); view.bodies.hold = eyes.hold; }
     if ((painted -= dt) <= 0) { painted = 0.12; cover(world, seated ? side : null, view.growth, 0.12); view.painted(); }
     view.render(world, k, time, dt, cam, dt * rate); hud.frame(world, f, view.shot, k, dt, cam.yaw, side, seated ? table.picked : null, !f || state === 'over'); audio.around(world, { x: cam.above ? table.above.x : cam.x, y: cam.y * (cam.above ? 0.4 : 1), z: cam.above ? table.above.z : cam.z, yaw: cam.yaw, me: world.you, team: state === 'title' ? -1 : side, above: cam.above }, dt, f, state === 'title');
-    if (!big.hidden && f) { chart.resize(Math.min(innerHeight * 0.88, innerWidth * 0.9, 900)); chart.draw(world, { x: 0, z: 0, across: 640, side, me: f, yaw: cam.yaw, words: true }); } const tab = state === 'play' && hands.held('Tab') && !seated; if (tab && (scored -= dt) <= 0) { scored = 0.4; menus.scores(world); } else if (!tab) { scored = 0; menus.scores(null); }
+    if (!big.hidden && f) { chart.resize(Math.min(innerHeight * 0.88, innerWidth * 0.9, 900)); chart.draw(world, { x: 0, z: 0, across: HALF * 2, side, me: f, yaw: cam.yaw, words: true }); } const tab = state === 'play' && hands.held('Tab') && !seated; if (tab && (scored -= dt) <= 0) { scored = 0.4; menus.scores(world); } else if (!tab) { scored = 0; menus.scores(null); }
     if (f && state === 'play') { hud.tip(hands.mode === 'ground' && !f.dead && !hands.locked && !hands.refused && !hands.pad ? 'Click to look around' : settings.tips && !deploy.open ? tips.now(world, f, dt, seated) : ''); if (world.over) { if (!ended) hud.shout(world.over.team === side ? 'We have won' : 'We have lost', world.over.team !== side); ended += dt; if (ended > 5) { state = 'over'; hands.release(); table.hide(); deploy.hide(); big.hidden = true; if (f.seat) stand(world, f); seated = false; menus.end(world, side); } } }
     if (state === 'title' && world.over && world.over.t > 6) title();
   }

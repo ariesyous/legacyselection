@@ -55,6 +55,8 @@ In the browser console, `ls` holds the world, the camera and every screen, and `
 
 **Nothing built may seal a way through.** `fits` keeps a walkable gap round every structure, and a test fills every place to check it. Doorways need the width of a Brute if a Brute should get in.
 
+**Keep the valley small.** It was once twice the area, and people spent the match running. A run between neighbouring bases takes about half a minute and right across it about one, which a test checks. Penny Street is the middle everyone fights over, with a way round it on each side and four bridges over the creek.
+
 **First person only on the ground.** That was a decision, not an omission. Weapons and claws are drawn in their own depth range, so they never poke through walls.
 
 **Only the Seam glows violet.** Colours come from the 64 in `render/palette.ts`.

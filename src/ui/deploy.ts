@@ -1,7 +1,7 @@
 /** Choosing what to be, where to come back, and what to spend your points on. */
 import { able, become, buy, store } from '../sim/act';
 import { grown } from '../sim/land';
-import { PLACES } from '../sim/map';
+import { HALF, PLACES } from '../sim/map';
 import { doors, pace } from '../sim/step';
 import { ARMS, isForm, KINDS, PERKS, ROLES } from '../sim/tuning';
 import { type Fighter, FORMS, type Perk, type Role, SOLDIERS, type World } from '../sim/types';
@@ -35,7 +35,7 @@ export class Deploy {
     for (const c of this.cards) { const info = ROLES[c.role], no = c.role === (me.dead ? '' : me.role) ? '' : able(w, me, c.role), now = me.dead ? me.next === c.role : me.role === c.role || (me.next === c.role && !seam); c.b.classList.toggle('on', now); c.b.classList.toggle('off', !!no); put(c.note, no && info.needs && !w.sides[me.team].tech.includes(info.needs) ? `Needs research` : info.cost ? `${info.cost} points` : 'Free'); }
     for (const p of this.perks) { const i = PERKS[p.perk], has = me.perks.includes(p.perk) && !(p.perk === 'vest' && me.armour <= 0), locked = i.needs && !w.sides[0].tech.includes(i.needs); p.b.classList.toggle('on', has); p.b.classList.toggle('off', has || !!locked || !here || me.points < i.cost); put(p.note, has ? 'Carried' : locked ? 'Needs research' : `${i.cost} points`); }
     const r = ROLES[this.look], a = r.kit.map((q) => ARMS[q].name).join(', '); if (this.facts.dataset.r !== this.look) { this.facts.dataset.r = this.look; this.facts.replaceChildren(); el('p', '', this.facts, r.says); const row = (n: string, k: number) => { const e = el('div', 'stat', this.facts); el('span', '', e, n); const b = el('i', '', e); bar(el('i', '', b), k); }; row('Health', Math.sqrt(r.hp / 760)); row('Speed', r.run / 9.6); el('p', 'dim', this.facts, isForm(this.look) ? HOW[this.look] : `Carries: ${a}`); }
-    if (!all.some((s) => s.id === me.spawn)) me.spawn = all.find((s) => s.kind === 'base')?.id ?? all[0]?.id ?? 0; const key = all.map((s) => s.id).join() + me.spawn; if (key !== this.spotKey) { this.spotKey = key; this.spots.replaceChildren(); for (const s of all) button(this.spots, `${KINDS[me.team][s.kind].name}, ${PLACES[s.place].short}`, () => { me.spawn = s.id; this.tick('move'); }, s.id === me.spawn ? 'on' : ''); } put(this.go, me.dead ? (me.ready ? 'Ready' : 'Go') : 'Close'); this.chart.draw(w, { x: 0, z: 0, across: 640, side: me.team, me: me.dead ? null : me, ring: me.spawn });
+    if (!all.some((s) => s.id === me.spawn)) me.spawn = all.find((s) => s.kind === 'base')?.id ?? all[0]?.id ?? 0; const key = all.map((s) => s.id).join() + me.spawn; if (key !== this.spotKey) { this.spotKey = key; this.spots.replaceChildren(); for (const s of all) button(this.spots, `${KINDS[me.team][s.kind].name}, ${PLACES[s.place].short}`, () => { me.spawn = s.id; this.tick('move'); }, s.id === me.spawn ? 'on' : ''); } put(this.go, me.dead ? (me.ready ? 'Ready' : 'Go') : 'Close'); this.chart.draw(w, { x: 0, z: 0, across: HALF * 2, side: me.team, me: me.dead ? null : me, ring: me.spawn });
   }
 }
 const HOW: Record<string, string> = { skitter: 'Fire to bite, alt fire to leap. Push into a wall to climb it.', mason: 'Fire to spit bile, alt fire to heal and build. Hold Use on anything half grown.', kite: 'Fire for spikes, alt fire for spores. Jump to rise, crouch to sink.', stalker: 'Fire to cut, hold alt fire to guard, run to dash.', brute: 'Fire to gore, hold alt fire to charge.' };

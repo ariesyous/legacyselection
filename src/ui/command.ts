@@ -2,7 +2,7 @@
 import type { View } from '../render/view';
 import { Above, screen } from '../render/looks/above';
 import { alive, count, infoOf, working } from '../sim/land';
-import { PLACES } from '../sim/map';
+import { HALF, PLACES } from '../sim/map';
 import { command, fits, snap, type Command } from '../sim/orders';
 import { earns } from '../sim/step';
 import { DROPS, KINDS, ROLES, SEEN, TECHS } from '../sim/tuning';
@@ -72,6 +72,6 @@ export class Table {
     for (const k of this.kinds) { const q = KINDS[this.team][k.kind], c = count(w, this.team, k.kind, false); k.b.classList.toggle('off', side.supply < q.cost || c >= q.most); k.b.classList.toggle('on', !!this.tool && 'kind' in this.tool && this.tool.kind === k.kind); } for (const k of this.drops) { k.b.classList.toggle('off', side.supply < DROPS[k.what].cost); k.b.classList.toggle('on', !!this.tool && 'drop' in this.tool && this.tool.drop === k.what); }
     const lab = count(w, this.team, 'tech') > 0; for (const k of this.techs) { const q = TECHS[k.tech], has = side.tech.includes(k.tech), now = side.study === k.tech, wait = !!q.needs && !side.tech.includes(q.needs); k.b.hidden = has || wait; k.b.classList.toggle('off', !lab || side.supply < q.cost || !!side.study); k.b.classList.toggle('on', now); put(k.note, now ? `${Math.ceil(side.left)} s` : String(q.cost)); bar(k.fill, now ? 1 - side.left / q.secs : 0); }
     const many = [...this.picked].map((id) => w.fighters.find((f) => f.id === id)!), kinds = new Map<string, number>(); for (const f of many) kinds.set(ROLES[f.role].name, (kinds.get(ROLES[f.role].name) ?? 0) + 1); put(N.tname, st ? infoOf(st).name : many.length === 1 ? `${many[0].name}, ${ROLES[many[0].role].name}` : many.length ? `${many.length} selected` : PLACES[nearest(this.above.x, this.above.z)].name); put(N.ttext, this.why || (st ? `${st.done < 1 ? `${Math.floor(st.done * 100)}% built.` : `${Math.ceil(st.hp)} of ${infoOf(st).hp}.`}${!working(w, st) && st.done >= 1 ? ' No power.' : ''} ${infoOf(st).says}${st.kind === 'base' ? '' : ' Delete takes it down.'}` : many.length ? `${[...kinds].map(([k, c]) => (c > 1 ? `${c} × ${k}` : k)).join(', ')}. Right-click to send them.` : lab ? 'Drag to select. Right-click to send. 1 to 6 build.' : `Research needs ${this.team ? 'a crucible' : 'an armoury'}. 1 to 6 build.`)); put(N.tway, way); N.tacts.hidden = !many.length;
-    const c = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => this.above.under(view.shot, a, b)); this.chart.draw(w, { x: 0, z: 0, across: 640, side: this.team, frame: c, picked: this.picked });
+    const c = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => this.above.under(view.shot, a, b)); this.chart.draw(w, { x: 0, z: 0, across: HALF * 2, side: this.team, frame: c, picked: this.picked });
   }
 }

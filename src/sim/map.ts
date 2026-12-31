@@ -7,28 +7,29 @@ import { nextRandom } from './rng';
 
 export type P = [number, number];
 /** Half the width of the square that holds the whole map. */
-export const HALF = 320;
+export const HALF = 240;
+/** The playing field: a box this far across and along from the middle, with corners this round. */
+export const FIELD = { x: 140, z: 122, round: 60 };
 export const WATER = -1;
 
 // ---- Places
-export type PlaceId = 'school' | 'pit' | 'mill' | 'trailers' | 'penny' | 'gas' | 'abbey' | 'yard' | 'dam' | 'drivein' | 'mast' | 'market' | 'church';
+export type PlaceId = 'school' | 'pit' | 'mill' | 'trailers' | 'penny' | 'gas' | 'abbey' | 'yard' | 'dam' | 'market' | 'church';
 export interface Place { id: PlaceId; name: string; short: string; x: number; z: number; y: number; flat: number; edge: number; lift: number; /** Where the main base can stand, if it can. */ base: P | null; well: P; breaker: P }
 const at = (id: PlaceId, name: string, short: string, x: number, z: number, base: P | null, well: P, breaker: P, flat = 36, lift = 0, edge = 26): Place => ({ id, name, short, x, z, y: 0, flat, edge, lift, base: base && [x + base[0], z + base[1]], well: [x + well[0], z + well[1]], breaker: [x + breaker[0], z + breaker[1]] });
-/** The map is laid out so that a half turn swaps the two sides, which is what keeps it fair. */
+/** Laid out so that a half turn swaps the two sides, which is what keeps it fair. Neighbouring bases are half a minute apart at a run and
+ *  the furthest about a minute, with Penny Street in the middle for everyone to fight over and three ways round it across the creek. */
 export const PLACES: Place[] = [
-  at('school', 'Cutpurse County High', 'School', -235, -150, [0, -4], [17, -18], [-20, 9], 42),
-  at('pit', 'The Saint Ore Pit', 'Pit', 235, 150, [0, 4], [-17, 18], [20, -9], 42, -3),
-  at('mill', 'Coldwater Steel', 'Mill', 150, -150, [-4, 20], [6, -8], [27, 12], 44),
-  at('trailers', 'Willow Bend Trailer Park', 'Trailers', -150, 150, [4, -16], [-8, 8], [-27, -12], 40),
+  at('school', 'Cutpurse County High', 'School', -156, -84, [0, -4], [17, -18], [-20, 9], 42),
+  at('pit', 'The Saint Ore Pit', 'Pit', 156, 84, [0, 4], [-17, 18], [20, -9], 42, -3),
+  at('mill', 'Coldwater Steel', 'Mill', 136, -106, [-4, 20], [6, -8], [27, 12], 44),
+  at('trailers', 'Willow Bend Trailer Park', 'Trailers', -136, 106, [4, -16], [-8, 8], [-27, -12], 40),
   at('penny', 'Penny Street', 'Penny Street', 0, 0, [0, 25], [0, -24], [-14, 21], 48),
-  at('gas', 'Route 9 Fuel', 'Fuel stop', -110, -95, null, [-8, -17], [15, -11]),
-  at('abbey', 'The Old Abbey', 'Abbey', 110, 95, null, [8, 17], [-15, 11]),
-  at('yard', 'Coldwater Rail Yard', 'Rail yard', 60, -200, null, [-6, 9], [20, 13], 36),
-  at('dam', 'Tansy Dam', 'Dam', -60, 196, null, [22, -8], [-20, -13], 34),
-  at('drivein', 'Starlite Drive-In', 'Drive-in', -250, 20, null, [4, 4], [-4, -22], 36),
-  at('mast', 'Hermit Hill Mast', 'Mast', 250, -20, null, [-4, -10], [4, 18], 30, 7, 34),
-  at('market', "Hob's Market", 'Market', -95, 65, null, [6, -18], [-19, -12], 34),
-  at('church', 'Church of Saint Ore', 'Church', 95, -65, null, [-6, 18], [19, 12], 34),
+  at('gas', 'Route 9 Fuel', 'Fuel stop', -92, -64, null, [-8, -17], [15, -11]),
+  at('abbey', 'The Old Abbey', 'Abbey', 92, 64, null, [8, 17], [-15, 11]),
+  at('yard', 'Coldwater Rail Yard', 'Rail yard', 54, -132, null, [-6, 9], [20, 13], 36),
+  at('dam', 'Tansy Dam', 'Dam', -58, 130, null, [22, -8], [-20, -13], 34),
+  at('market', "Hob's Market", 'Market', -88, 50, null, [6, -18], [-19, -12], 34),
+  at('church', 'Church of Saint Ore', 'Church', 88, -50, null, [-6, 18], [19, 12], 34),
 ];
 export const place = (id: PlaceId) => PLACES.find((p) => p.id === id)!;
 
@@ -36,30 +37,30 @@ export const place = (id: PlaceId) => PLACES.find((p) => p.id === id)!;
 /** The creek runs from the dam in the north to the south edge. */
 export const riverX = (z: number) => -54 + 4 * Math.sin(z * 0.035 + 0.5) + 2 * Math.sin(z * 0.09);
 export const RIVER = 5;
-export const LAKE = { x: -60, z: 262, rx: 78, rz: 34 };
+export const LAKE = { x: -58, z: 196, rx: 78, rz: 34 };
 /** Metres from the middle of the creek, or its like for the lake. Under RIVER is wet. */
 export function shore(x: number, z: number): number {
-  const off = z > 214 ? 99 : Math.abs(x - riverX(z)); if (z < 180) return off;
+  const off = z > 148 ? 99 : Math.abs(x - riverX(z)); if (z < 114) return off;
   const d = (Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) - 1) * 40; return Math.min(off, Math.max(0, d + RIVER));
 }
 
 // ---- Roads. `w` is half the width.
 export interface Road { pts: P[]; w: number; paved: boolean }
 const road = (w: number, paved: boolean, ...pts: P[]): Road => ({ pts, w, paved });
-export const BRIDGES = [{ z: 30, half: 4 }, { z: -48, half: 4 }, { z: -128, half: 3.4 }, { z: 172, half: 3.4 }].map((b) => ({ ...b, x: riverX(b.z), long: 8.5 }));
+export const BRIDGES = [{ z: 30, half: 4 }, { z: -48, half: 4 }, { z: -96, half: 3.4 }, { z: 106, half: 3.4 }].map((b) => ({ ...b, x: riverX(b.z), long: 8.5 }));
 const over = (i: number): P[] => [[BRIDGES[i].x - 12, BRIDGES[i].z], [BRIDGES[i].x + 12, BRIDGES[i].z]];
 const flip = (l: P[]): P[] => [...l].reverse();
 export const ROADS: Road[] = [
   // Route 9 comes in past the school, goes down Penny Street and out by the pit.
-  road(3.8, true, [-300, -170], [-235, -164], [-196, -136], [-150, -112], [-122, -108], [-84, -84], ...over(1), [-30, -22], [-18, 0], [18, 0], [34, 20], [66, 62], [84, 84], [122, 108], [150, 112], [196, 136], [235, 164], [300, 170]),
-  road(3.2, true, [-18, 0], [-32, 22], ...flip(over(0)), [-78, 40], [-95, 45], [-122, 62], [-132, 96], [-146, 130]),
-  road(3.2, true, [18, 0], [32, -22], [66, -30], [78, -40], [95, -45], [122, -62], [132, -96], [146, -130]),
-  road(2.6, false, [-196, -136], [-222, -96], [-240, -40], [-250, 0], [-244, 48], [-214, 100], [-180, 132], [-146, 130]),
-  road(2.6, false, [196, 136], [222, 96], [240, 40], [250, 4], [244, -48], [214, -100], [180, -132], [146, -130]),
-  road(2.6, false, [-146, 130], [-118, 164], [-96, 176], ...over(3), [-22, 176], [16, 158], [60, 132], [92, 112], [110, 95]),
-  road(2.6, false, [146, -130], [118, -164], [96, -184], [60, -186], [22, -176], [-16, -150], ...flip(over(2)), [-92, -118], [-122, -108]),
-  road(2.4, false, [-122, -108], [-134, -60], [-128, -10], [-122, 30], [-122, 62]),
-  road(2.4, false, [122, 108], [134, 60], [128, 10], [122, -30], [122, -62]),
+  road(3.8, true, [-215, -108], [-186, -107], [-156, -98], [-122, -88], [-110, -72], [-98, -66], [-78, -62], [-71, -54], ...over(1), [-42, -26], [-42, -5], [-36, 0], [36, 0], [42, 5], [43, 24], [52, 36], [70, 40], [100, 42], [120, 56], [125, 76], [122, 88], [156, 98], [186, 107], [215, 108]),
+  road(3.2, true, [-36, 0], [-42, 5], [-41, 22], ...flip(over(0)), [-71, 25], [-88, 30], [-115, 47], [-126, 66], [-132, 86]),
+  road(3.2, true, [36, 0], [42, -5], [42, -20], [50, -27], [71, -25], [88, -30], [115, -47], [126, -66], [132, -86]),
+  // Up each side, from base to base.
+  road(2.6, false, [-122, -88], [-119, -62], [-128, -20], [-134, 20], [-130, 50], [-126, 66]),
+  road(2.6, false, [122, 88], [119, 62], [128, 20], [134, -20], [130, -50], [126, -66]),
+  // The long ways round, over the dam bridge and by the rail yard.
+  road(2.6, false, [-126, 66], [-112, 80], [-90, 84], [-80, 98], ...over(3), [-22, 104], [14, 98], [52, 90], [84, 90], [122, 88]),
+  road(2.6, false, [126, -66], [108, -72], [93, -76], [90, -116], [54, -121], [24, -120], [-16, -100], ...flip(over(2)), [-86, -92], [-104, -90], [-122, -88]),
 ];
 // Every stretch of road is listed under each square it comes near, so that nobody has to ask about all of them.
 const LOT = 16, FAR = 14, lots = new Map<number, number[]>(), lot = (v: number) => Math.floor(v / LOT) + 64;
@@ -74,13 +75,11 @@ export function offRoad(x: number, z: number, paved = false): number {
   return best;
 }
 /** Tarmac that is not road: car parks and forecourts. */
-export const LOTS: { x0: number; x1: number; z0: number; z1: number }[] = [
-  { x0: -262, x1: -210, z0: -170, z1: -138 }, { x0: -124, x1: -92, z0: -106, z1: -86 }, { x0: -118, x1: -70, z0: 36, z1: 53 }, { x0: 118, x1: 176, z0: -138, z1: -122 }, { x0: -14, x1: 14, z0: 14, z1: 36 }, { x0: -13, x1: 13, z0: -34, z1: -15 }, { x0: 82, x1: 108, z0: -52, z1: -36 },
-];
+export const LOTS: { x0: number; x1: number; z0: number; z1: number }[] = ([['school', -27, 25, -20, 12], ['gas', -14, 18, -11, 9], ['market', -23, 25, -29, -12], ['mill', -32, 26, 12, 28], ['penny', -14, 14, 14, 36], ['penny', -13, 13, -34, -15], ['church', -13, 13, 13, 29]] as [PlaceId, number, number, number, number][]).map(([id, a, b, c, d]) => { const p = place(id); return { x0: p.x + a, x1: p.x + b, z0: p.z + c, z1: p.z + d }; });
 
 // ---- The shape of the ground
 /** How far past the edge of the playing field a point is, less than nothing being inside. */
-export const beyond = (x: number, z: number) => Math.hypot(Math.max(Math.abs(x) - 238, 0), Math.max(Math.abs(z) - 188, 0)) - 60;
+export const beyond = (x: number, z: number) => Math.hypot(Math.max(Math.abs(x) - FIELD.x, 0), Math.max(Math.abs(z) - FIELD.z, 0)) - FIELD.round;
 function hills(x: number, z: number): number {
   const off = shore(x, z); let h = 15 * noise(x * 0.0125 + 30, z * 0.0125 + 12) + 4 * noise(x * 0.034 + 5, z * 0.034) - 4;
   h = h * smooth(RIVER + 1, 46, off) + (noise(x * 0.09, z * 0.09) - 0.5) * 0.7 * smooth(8, 20, off);
@@ -89,12 +88,13 @@ function hills(x: number, z: number): number {
 for (const p of PLACES) p.y = hills(p.x, p.z) + p.lift;
 place('dam').y = 0.3; place('market').y = place('penny').y = 0.4;
 /** Houses out along the roads: where, which way they face, and what colour. The ground is levelled for each. */
-const HOUSES = [[-182, -90, 0, 0x9aa4a8], [182, 90, 2, 0xa89a80], [-212, 60, 1, 0xa88a7a], [214, -62, 3, 0x8f9a8a], [-150, 12, 1, 0xb0a898], [150, -12, 3, 0x9aa0a6], [30, 128, 2, 0xa89a80], [-24, -126, 0, 0x9aa4a8], [34, 78, 1, 0x8f9a8a], [-32, -80, 3, 0xa88a7a], [44, -100, 2, 0xb0a898], [-26, 104, 0, 0x9aa0a6], [176, 34, 3, 0xa88a7a], [-176, -34, 1, 0x8f9a8a]] as number[][];
+const HOUSES = [[-176, -10, 1, 0x9aa4a8], [176, 10, 3, 0xa89a80], [-104, 4, 1, 0xb0a898], [104, -4, 3, 0x9aa0a6], [-180, 58, 1, 0xa88a7a], [180, -58, 3, 0x8f9a8a], [-18, -76, 0, 0x9aa4a8], [18, 76, 2, 0xa89a80], [26, -84, 2, 0xb0a898], [-26, 84, 0, 0x9aa0a6]] as number[][];
 const PADS = HOUSES.map(([x, z]) => ({ x, z, y: hills(x, z) }));
 function shape(x: number, z: number): number {
   let h = hills(x, z);
   for (const p of PADS) { const d = Math.hypot(x - p.x, z - p.z); if (d < 18) h += (p.y - h) * (1 - smooth(8.5, 18, d)); }
-  for (const p of PLACES) { const d = Math.hypot(x - p.x, z - p.z); if (d < p.flat + p.edge) h += (p.y - h) * (1 - smooth(p.flat, p.flat + p.edge, d)); }
+  // Neighbours can be close enough for their slopes to meet, so each has its say according to how near it is.
+  { let all = 0, sum = 0, wild = 1; for (const p of PLACES) { const d = Math.hypot(x - p.x, z - p.z); if (d >= p.flat + p.edge) continue; const k = 1 - smooth(p.flat, p.flat + p.edge, d), v = k ** 4 / Math.max(0.0001, 1.02 - k); all += v; sum += v * p.y; wild *= 1 - k; } if (all > 0) h = h * wild + (sum / all) * (1 - wild); }
   // The pit is a bowl with two benches cut in it.
   { const p = place('pit'), d = Math.hypot(x - p.x, z - p.z); if (d < 44) h += 2.2 * smooth(27, 31, d) + 1.6 * smooth(36, 41, d); }
   // Roads and river banks are smoothed by hand, or a truck would have trouble.
@@ -258,18 +258,6 @@ export const SIGNS = ['CUTPURSE COUNTY HIGH', 'HOME OF THE DIGGERS', 'ROUTE 9 FU
   raise({ name: "The keeper's house", look: 'house', x: x + 24, z: z + 8, w: 9, d: 8, h: 3.1, face: 3, wall: 'siding', c: 0x8f9a8a, roof: 'gable', rise: 2.5, open: [door(0, 1.5, 1.8), door(2, -2, 1.8), win(0, -2), win(1, 0), win(3, 0)] });
   prop('pickup', x + 12, z - 2, 0.5, 1); prop('drum', x - 12, z + 9); prop('drum', x - 11, z + 9.4); prop('crate', x - 12.4, z - 3, 0.2); prop('tank', x + 14, z + 14, 0); prop('lamp', x - 10, z - 6, 0.5); prop('lamp', x + 15, z - 10, -0.6); prop('boulder', x + 30, z - 14); prop('boulder', x - 32, z - 6); prop('barrier', x + 2, z - 30, 0); prop('container', x + 26, z - 20, 0, 2);
 }
-{ // The drive-in.
-  const { x, z } = place('drivein');
-  BLOCKS.push({ x0: x - 12, x1: x + 12, z0: z + 27.4, z1: z + 28.6, lo: ground(x, z) + 2.6, hi: ground(x, z) + 13, m: 'plaster', c: 0xc4c0b4 }); for (const a of [-10, 0, 10]) wallRun(x + a, z + 28, 0.7, 0.7, 2.8, 'steel', 0x5a5048);
-  for (let j = 0; j < 3; j++) for (let i = -2; i <= 2; i++) if ((i + j) % 2 === 0) prop('speaker', x + i * 7 + j * 2 - 3, z + 14 - j * 8); prop('car', x - 11, z + 11, 0, 0); prop('car', x + 5, z + 13, 0.05, 1); prop('wreck', x + 14, z + 6, -0.1, 0); prop('pickup', x - 6, z - 2, 0.1, 2); prop('car', x + 10, z - 5, 0, 2); prop('car', x - 17, z + 3, 0.1, 1);
-  raise({ name: 'The projection hut', x: x + 2, z: z - 17, w: 12, d: 7, h: 3.4, face: 0, wall: 'plaster', c: 0xa85a48, sign: 11, open: [door(0, 3, 1.9), win(0, -2, 3), door(1, 0, 1.9), door(3, 0, 1.9), win(2, 0)] });
-  prop('lamp', x + 20, z - 12, -1); prop('lamp', x - 16, z - 14, 1); prop('dumpster', x + 11, z - 19, 0.1); prop('barrier', x - 22, z - 6, Q); prop('barrier', x + 24, z + 16, Q); prop('boulder', x - 28, z + 18); fence(x - 30, z + 32, x + 24, z + 32);
-}
-{ // The mast on the hill.
-  const { x, z } = place('mast');
-  prop('mast', x, z + 2); for (const [a, b, w, f] of [[-13, 6, 8, 1], [11, -12, 8, 3]] as number[][]) raise({ name: 'Transmitter hut', x: x + a, z: z + b, w, d: 6, h: 3.2, face: f, wall: 'concrete', c: 0x9a988e, open: [door(0, 0, 1.9), door(2, 1, 1.9), win(1, 0), win(3, 0)], sign: 13 });
-  prop('dish', x + 9, z + 7, 0.6); prop('dish', x + 13, z + 3, 0.9); prop('dish', x - 9, z - 10, 2.4); prop('tank', x - 14, z - 4, Q); prop('truck', x + 3, z - 18, Q, 1); prop('crate', x - 4, z - 4, 0.3); prop('crate', x + 5, z + 13, 0.3); prop('lamp', x - 8, z + 14, 2.4); prop('lamp', x + 8, z - 6, -0.8); for (const [a, b] of [[22, 12], [-22, -14], [18, -20], [-20, 18], [2, 24]]) prop('boulder', x + a, z + b, a); fence(x - 19, z + 24, x - 4, z + 24); fence(x + 8, z - 24, x + 20, z - 24);
-}
 { // The supermarket: a big box full of shelves.
   const { x, z } = place('market');
   raise({ name: "Hob's Market", x: x - 1, z: z + 9, w: 36, d: 22, h: 5.6, face: 2, wall: 'tile', c: 0xa8a294, sign: 3, open: [door(0, -5, 3.4, 3), door(0, 7, 3.4, 3), win(0, -13, 4), win(0, 14, 4), door(1, 4, 2.4), door(2, -10, 3.4, 3.4), door(2, 9, 2.4), door(3, -3, 2.4)] });
@@ -285,7 +273,7 @@ export const SIGNS = ['CUTPURSE COUNTY HIGH', 'HOME OF THE DIGGERS', 'ROUTE 9 FU
   prop('car', x - 4, z + 24, Q, 0); prop('pickup', x + 8, z + 24, Q, 0); prop('bench', x - 2, z + 1, 0); prop('lamp', x - 9, z + 6, 1); prop('lamp', x + 4, z + 20, 2.9); prop('boulder', x + 26, z - 16); prop('barrier', x - 22, z - 14, 1.2); prop('statue', x + 22, z - 4, -1);
 }
 // Along the roads: wrecks to hide behind, a few empty houses, and poles.
-for (const [x, z, t, n] of [[-168, -116, 1.1, 0], [168, 116, 1.1, 1], [-76, -76, 0.9, 1], [70, 71, 0.8, 0], [-226, -72, 0.3, 0], [226, 72, 0.4, 1], [-226, 78, 0.6, 1], [230, -72, 0.4, 0], [-133, -34, 0.1, 0], [132, 36, 0.1, 1], [2, 166, 1.8, 0], [-4, -160, 1.7, 1], [54, -28, 1.7, 0], [-128, 78, 0.4, 1], [128, -78, 0.4, 0], [58, 50, 0.9, 1], [-116, 168, 1.2, 0], [114, -170, 1.2, 1]] as number[][]) prop(n ? 'wreck' : 'car', x, z, t, Math.abs(x) % 3 | 0);
+for (const [x, z, t, n] of [[-138, -92, 1.1, 0], [138, 92, 1.1, 1], [-40, -40, 0.9, 1], [42, 31, 0.8, 0], [-125, -32, 0.3, 0], [125, 32, 0.4, 1], [-134, 32, 0.1, 1], [134, -32, 0.1, 0], [0, 102, 1.8, 0], [2, -105, 1.7, 1], [54, -28, 1.7, 0], [-124, 58, 0.4, 1], [124, -58, 0.4, 0], [62, 50, 0.9, 1], [34, 94, 1.8, 0], [-94, -92, 1.6, 1]] as number[][]) prop(n ? 'wreck' : 'car', x, z, t, Math.abs(x) % 3 | 0);
 for (const [x, z, f, c] of HOUSES)
   raise({ name: 'A house', look: 'house', x, z, w: 9.5, d: 8, h: 3.1, face: f, wall: 'siding', c, roof: 'gable', rise: 2.6, open: [door(0, 1.5, 1.8), door(2, -2, 1.8), win(0, -2), win(1, 0), win(3, 0)] });
 for (const r of ROADS.slice(0, 3)) { let walked = 0; for (let i = 1; i < r.pts.length; i++) { const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l; for (let d = 30 - (walked % 30); d < l; d += 30) { const x = ax + ux * d + uz * (r.w + 2.2), z = az + uz * d - ux * (r.w + 2.2); if (PLACES.every((p) => Math.hypot(p.x - x, p.z - z) > p.flat - 4) && shore(x, z) > 12) prop('pole', x, z, Math.atan2(ux, uz)); } walked += l; } }
@@ -299,8 +287,8 @@ export const TREES: Tree[] = [];
   const s = { rng: 1849 }, r = () => nextRandom(s), near = new Map<string, Tree[]>(), key = (x: number, z: number) => `${Math.floor(x / 6)},${Math.floor(z / 6)}`;
   const crowded = (x: number, z: number, gap: number) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const t of near.get(key(x + a * 6, z + b * 6)) ?? []) if (Math.hypot(t.x - x, t.z - z) < gap) return true; return false; };
   const shut = (x: number, z: number, gap: number) => BLOCKS.some((b) => x > b.x0 - gap && x < b.x1 + gap && z > b.z0 - gap && z < b.z1 + gap) || POSTS.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + gap) || LOTS.some((b) => x > b.x0 - 1 && x < b.x1 + 1 && z > b.z0 - 1 && z < b.z1 + 1);
-  for (let i = 0; i < 9000 && TREES.length < 1900; i++) {
-    const x = (r() - 0.5) * 630, z = (r() - 0.5) * 560, roll = r(), size = 0.8 + r() * 0.65, turn = r() * 6.28, n = Math.floor(r() * 4), luck = r(), out = beyond(x, z); if (out > 34 || offRoad(x, z) < 3 || shore(x, z) < RIVER + 2) continue;
+  for (let i = 0; i < 5200 && TREES.length < 1150; i++) {
+    const x = (r() - 0.5) * (HALF * 2 - 10), z = (r() - 0.5) * (HALF * 2 - 40), roll = r(), size = 0.8 + r() * 0.65, turn = r() * 6.28, n = Math.floor(r() * 4), luck = r(), out = beyond(x, z); if (out > 34 || offRoad(x, z) < 3 || shore(x, z) < RIVER + 2) continue;
     const p = PLACES.reduce((a, b) => (Math.hypot(a.x - x, a.z - z) < Math.hypot(b.x - x, b.z - z) ? a : b)), d = Math.hypot(p.x - x, p.z - z), wood = noise(x * 0.018 + 50, z * 0.018 + 20), wild = smooth(p.flat - 8, p.flat + 12, d);
     if (luck > (smooth(0.32, 0.6, wood) * 0.8 + 0.08 + (out > -6 ? 0.4 : 0)) * wild + 0.02 || crowded(x, z, 3.2) || shut(x, z, 1.8)) continue;
     if (Math.hypot(p.well[0] - x, p.well[1] - z) < 6 || (p.base && Math.hypot(p.base[0] - x, p.base[1] - z) < 15)) continue;
