@@ -17,7 +17,7 @@ export const might = (w: World, t: Team) => 1 + rank(w, t, 'arms') * RANKS.arms;
 
 /** Take something off somebody. Returns how much they felt. */
 export function wound(w: World, f: Fighter, dmg: number, by: Fighter | null, how: string, at: [number, number, number] = [f.x, f.y + tallOf(f) * 0.6, f.z], head = false): number {
-  if (f.dead || dmg <= 0) return 0; let d = dmg * (by ? might(w, by.team) : 1) * (1 - rank(w, f.team, 'hide') * RANKS.hide); if (!f.bot) d *= LEVELS[w.level].hurt; if (f.grow > 0) d *= 0.6; if (f.team === 1) d *= clamp((CROWD.at / Math.max(1, w.fighters.length / 2)) ** CROWD.hide, CROWD.least, CROWD.most) * LEVELS[w.level].soft;
+  if (f.dead || dmg <= 0) return 0; let d = dmg * (by ? might(w, by.team) : 1) * (1 - rank(w, f.team, 'hide') * RANKS.hide); if (!f.bot) d *= LEVELS[w.level].hurt; if (f.grow > 0) d *= 0.6; if (f.team === 1) d *= Math.min(CROWD.most, (CROWD.at / clamp(w.fighters.length / 2, 1, 12)) ** CROWD.hide) * Math.max(1, crowd(w.fighters.length, CROWD.swarm)) * LEVELS[w.level].soft;
   if (f.armour > 0) { const off = Math.min(f.armour, d * ARMOUR.stops); f.armour -= off; d -= off; }
   f.hp -= d; f.hurt = 0; if (by) { f.by = by.id; if (by.team !== f.team) pay(by, d * MONEY.share); say(w, head ? 'headshot' : 'hit', at[0], at[1], at[2], by.id, Math.round(d), how, [f.id, 0, 0]); }
   if (f.hp <= 0) fell(w, f, by, how); return d;
