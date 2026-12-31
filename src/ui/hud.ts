@@ -1,13 +1,14 @@
 /** What you see while you are on the ground: how you are, what you are holding, and who just did what to whom. */
 import { screen } from '../render/looks/above';
 import type { Shot } from '../render/shot';
-import { offer } from '../sim/act';
+import { able, offer } from '../sim/act';
 import { tallOf } from '../sim/fight';
 import { open } from '../sim/bodies';
 import { alive, grown, infoOf, placeAt } from '../sim/land';
 import { PLACES, whereabouts } from '../sim/map';
 import { wrap } from '../sim/maths';
-import { ARMS, kitOf, LEAP, DASH, MATCH, ROLES, SPORES } from '../sim/tuning';
+import { doors } from '../sim/step';
+import { ARMS, kitOf, LEAP, DASH, MATCH, ROLES, SPAWN, SPORES } from '../sim/tuning';
 import { type Duty, type Ev, type Fighter, type Order, type Structure, type Team, type World } from '../sim/types';
 import { Chart } from './chart';
 import { art, bar, el, HUE, put } from './dom';
@@ -69,6 +70,7 @@ export class Hud {
     if (me && !picked) {
       put(N.role, ROLES[me.role].name); put(N.points, `${Math.floor(me.points)} points`); const key = kitOf(me).join() + me.arm + me.mag.join(); if (key !== this.kitKey) { this.kitKey = key; const kit = kitOf(me); N.kit.replaceChildren(); if (kit.length > 1) kit.forEach((a, i) => { const e = el('span', i === me.arm ? 'on' : ARMS[a].mag && me.mag[i] + me.spare[i] <= 0 ? 'out' : '', N.kit, `${i + 1} ${ARMS[a].name}`); if (ARMS[a].how === 'throw' && a !== 'launcher') e.textContent += ` ×${me.mag[i]}`; }); }
       const o = alive(me) ? offer(w, me) : null; N.prompt.hidden = !o; if (o) { put(N.promptkey, this.useKey); put(N.prompttext, o.what === 'sit' ? `Take command` : o.what === 'burrow' ? 'Hold to go down the burrow' : o.what === 'revive' ? `Hold to revive ${o.name}` : o.what === 'power' ? `Hold to mend the power at ${o.name}` : `Hold to ${o.what} the ${o.name.toLowerCase()}`); N.promptbar.hidden = o.what === 'sit'; bar(N.promptbar, o.part); }
+      if (me.dead && me.ready) { const as = able(w, me, me.next) ? (side ? 'skitter' : 'rifle') : me.next; N.prompt.hidden = false; N.promptbar.hidden = false; bar(N.promptbar, me.t / SPAWN.you); put(N.promptkey, this.useKey === 'X' ? 'Up' : 'B'); put(N.prompttext, doors(w, me.team).length ? `Back in ${Math.max(1, Math.ceil(SPAWN.you - me.t))} as ${ROLES[as].name}. Change ${side ? 'shape' : 'role'}?` : 'Nowhere to come back to'); }
       const q = me.mind.order; put(N.task, q && alive(me) ? task(w, q) : ''); N.cocoon.hidden = !(me.grow > 0 && !me.dead); if (me.grow > 0) put(N.cocoon, `Growing into a ${ROLES[me.next].name}… ${Math.ceil(me.grow)}`);
       this.chart.draw(w, { x: me.x, z: me.z, across: 190, side, me, yaw }); N.gun.classList.toggle('none', !ARMS[kitOf(me)[me.arm]].mag);
     } else { N.prompt.hidden = true; N.cocoon.hidden = true; put(N.task, ''); if (me) this.chart.draw(w, { x: me.x, z: me.z, across: 190, side, me, yaw }); }

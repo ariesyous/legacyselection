@@ -2,8 +2,8 @@
 import { able, become, buy, store } from '../sim/act';
 import { grown } from '../sim/land';
 import { HALF, PLACES } from '../sim/map';
-import { doors, pace } from '../sim/step';
-import { ARMS, isForm, KINDS, PERKS, ROLES } from '../sim/tuning';
+import { doors } from '../sim/step';
+import { ARMS, isForm, KINDS, PERKS, ROLES, SPAWN } from '../sim/tuning';
 import { type Fighter, FORMS, type Perk, type Role, SOLDIERS, type World } from '../sim/types';
 import { Chart } from './chart';
 import { bar, button, el, HUE, icon, put } from './dom';
@@ -16,9 +16,10 @@ export class Deploy {
     const b = el('div', 'spots', main); el('h3', '', b, 'Come back at'); this.map = el('canvas', '', b); this.chart = new Chart(this.map, 280); this.spots = el('div', 'row', b); this.map.addEventListener('click', (e) => { if (!this.w || !this.me) return; const q = this.map.getBoundingClientRect(), [x, z] = this.chart.from(((e.clientX - q.left) / q.width) * this.map.width, ((e.clientY - q.top) / q.height) * this.map.height), near = doors(this.w, this.me.team).sort((c, d) => Math.hypot(c.x - x, c.z - z) - Math.hypot(d.x - x, d.z - z))[0]; if (near) { this.me.spawn = near.id; this.tick('move'); } });
     this.go = button(b, 'Go', () => this.leave(), 'main');
   }
-  show(w: World, me: Fighter) { this.open = true; this.root.hidden = false; this.w = w; this.me = me; this.look = me.dead ? me.next : me.role; if (this.team !== me.team) this.build(me); this.frame(w, me); (this.cards.find((c) => c.role === this.look)?.b ?? this.go).focus({ preventScroll: true }); }
+  show(w: World, me: Fighter) { this.open = true; if (me.dead) me.ready = false; this.root.hidden = false; this.w = w; this.me = me; this.look = me.dead ? me.next : me.role; if (this.team !== me.team) this.build(me); this.frame(w, me); (this.cards.find((c) => c.role === this.look)?.b ?? this.go).focus({ preventScroll: true }); }
   hide() { this.open = false; this.root.hidden = true; }
-  private leave() { if (this.me) this.me.ready = true; this.tick('ok'); this.done(); }
+  /** Choosing while you are down holds you back until you have finished. */
+  leave() { if (this.me) this.me.ready = true; this.tick('ok'); this.done(); }
   private build(me: Fighter) {
     this.team = me.team; this.root.style.setProperty('--c', HUE[me.team]); this.grid.replaceChildren(); this.shop.replaceChildren(); this.cards = (me.team ? FORMS : SOLDIERS).map((role, i) => { const b = button(this.grid, '', () => this.choose(role), 'card'); el('i', 'key', b, String(i + 1)); icon(b, role, HUE[me.team], 36); el('b', '', b, ROLES[role].name); const note = el('span', '', b); b.addEventListener('mouseenter', () => { this.look = role; }); b.addEventListener('focus', () => { this.look = role; }); return { role, b, note }; });
     this.perks = me.team ? [] : PERKED.map((perk) => { const b = button(this.shop, '', () => { if (!this.w || !this.me) return; const no = buy(this.w, this.me, perk); this.tick(no ? 'no' : 'ok'); this.word(no || `${PERKS[perk].name} bought`, !!no); }, 'card perk'); el('b', '', b, PERKS[perk].name); const note = el('span', '', b); b.title = PERKS[perk].says; return { perk, b, note }; });
@@ -26,12 +27,12 @@ export class Deploy {
   /** Numbers on the keyboard do the same as the cards. */
   key(code: string) { const n = /^Digit([1-6])$/.exec(code); if (n && this.cards[+n[1] - 1]) this.choose(this.cards[+n[1] - 1].role); else if (code === 'Enter' || code === 'Space') this.leave(); }
   private choose(role: Role) {
-    const w = this.w, f = this.me; if (!w || !f) return; this.look = role; if (f.dead) { const no = able(w, f, role); if (no) { this.tick('no'); this.word(no, true); return; } f.next = role; this.tick('ok'); return; }
+    const w = this.w, f = this.me; if (!w || !f) return; this.look = role; /* Or Enter would press whichever card was lit before. */ this.cards.find((c) => c.role === role)?.b.focus({ preventScroll: true }); if (f.dead) { const no = able(w, f, role); if (no) { this.tick('no'); this.word(no, true); return; } f.next = role; this.tick('ok'); return; }
     const no = become(w, f, role); if (!no) { this.tick('ok'); this.leave(); return; } if (role === f.role) { this.leave(); return; } const bar_ = able(w, f, role); if (bar_ || f.team) { this.tick('no'); this.word(bar_ || no, true); return; } f.next = role; this.tick('ok'); this.word(`You will come back as a ${ROLES[role].name}`);
   }
   frame(w: World, me: Fighter) {
     this.w = w; this.me = me; const all = doors(w, me.team), here = !me.dead && store(w, me), seam = me.team === 1; put(this.title, me.dead ? (me.deaths ? 'Back into it' : seam ? 'Wake up' : 'Report in') : seam ? 'Change shape' : 'Kit');
-    const wait = Math.max(0, 5 - me.t), line = w.fighters.filter((f) => f.dead && f.team === me.team && f.ready && !f.bot && f.t > me.t).length; put(this.says, `${Math.floor(me.points)} points${me.dead ? (all.length ? `. Back in about ${Math.max(1, Math.ceil(Math.max(wait, w.sides[me.team].queue + line * pace(w, me.team))))} s` : '. Nowhere to come back to') : seam ? (grown(w, me.x, me.z) ? '. Pick a shape and you will grow into it here' : '. Stand on growth to change shape') : here ? '. You can change role and buy things here' : '. Changes count from your next life, or at an armoury'}`);
+    const wait = Math.ceil(SPAWN.you - me.t); put(this.says, `${Math.floor(me.points)} points${me.dead ? (all.length ? wait > 0 ? `. Back in ${wait}` : '. Ready when you are' : '. Nowhere to come back to') : seam ? (grown(w, me.x, me.z) ? '. Pick a shape and you will grow into it here' : '. Stand on growth to change shape') : here ? '. You can change role and buy things here' : '. Changes count from your next life, or at an armoury'}`);
     for (const c of this.cards) { const info = ROLES[c.role], no = c.role === (me.dead ? '' : me.role) ? '' : able(w, me, c.role), now = me.dead ? me.next === c.role : me.role === c.role || (me.next === c.role && !seam); c.b.classList.toggle('on', now); c.b.classList.toggle('off', !!no); put(c.note, no && info.needs && !w.sides[me.team].tech.includes(info.needs) ? `Needs research` : info.cost ? `${info.cost} points` : 'Free'); }
     for (const p of this.perks) { const i = PERKS[p.perk], has = me.perks.includes(p.perk) && !(p.perk === 'vest' && me.armour <= 0), locked = i.needs && !w.sides[0].tech.includes(i.needs); p.b.classList.toggle('on', has); p.b.classList.toggle('off', has || !!locked || !here || me.points < i.cost); put(p.note, has ? 'Carried' : locked ? 'Needs research' : `${i.cost} points`); }
     const r = ROLES[this.look], a = r.kit.map((q) => ARMS[q].name).join(', '); if (this.facts.dataset.r !== this.look) { this.facts.dataset.r = this.look; this.facts.replaceChildren(); el('p', '', this.facts, r.says); const row = (n: string, k: number) => { const e = el('div', 'stat', this.facts); el('span', '', e, n); const b = el('i', '', e); bar(el('i', '', b), k); }; row('Health', Math.sqrt(r.hp / 760)); row('Speed', r.run / 9.6); el('p', 'dim', this.facts, isForm(this.look) ? HOW[this.look] : `Carries: ${a}`); }

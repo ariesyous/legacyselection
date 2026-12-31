@@ -51,6 +51,8 @@ In the browser console, `ls` holds the world, the camera and every screen, and `
 
 **Bots get no favours.** They act through the same `Input` as a person, and the bot commander through the same `command()`. Add a rule there and it binds everyone.
 
+**People never queue to come back.** They return by themselves after `SPAWN.you` seconds, and their side's next bot comes later for it. Bots do queue, so bot matches will not show you if a person is stuck. Die in the page to check.
+
 **Raise `w.rev` whenever a structure appears or goes**, or the path search and the growth texture will go on using the old ones.
 
 **Nothing built may seal a way through.** `fits` keeps a walkable gap round every structure, and a test fills every place to check it. Doorways need the width of a Brute if a Brute should get in.

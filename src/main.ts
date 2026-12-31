@@ -37,10 +37,10 @@ function start() {
   function quit() { title(); }
 
   hands.onLost = () => { if (state === 'play' && !deploy.open && !seated && big.hidden) rest(); };
-  hands.onMenu = (m) => { if (menus.page) menus.move(m, menus.root); else if (deploy.open) { if (m === 'back') deploy.hide(); else menus.move(m, deploy.root); } };
+  hands.onMenu = (m) => { if (menus.page) menus.move(m, menus.root); else if (deploy.open) { if (m === 'back') deploy.leave(); else menus.move(m, deploy.root); } };
   hands.onKey = (code) => {
-    if (code === 'Escape') { if (menus.page === 'settings' || menus.page === 'help') menus.move('back', menus.root); else if (state === 'rest') resume(); else if (!big.hidden) big.hidden = true; else if (deploy.open && (me()?.ready || !me()?.dead)) { deploy.hide(); hands.take(); } else if (seated && table.drop()) { /* put down what was in hand */ } else rest(); return; }
-    if (state !== 'play') return; const f = me()!; if (deploy.open) { if (code === 'KeyB' && (f.ready || !f.dead)) { deploy.hide(); hands.take(); } else deploy.key(code); return; }
+    if (code === 'Escape') { if (menus.page === 'settings' || menus.page === 'help') menus.move('back', menus.root); else if (state === 'rest') resume(); else if (!big.hidden) big.hidden = true; else if (deploy.open && (me()?.deaths || !me()?.dead)) deploy.leave(); else if (seated && table.drop()) { /* put down what was in hand */ } else rest(); return; }
+    if (state !== 'play') return; const f = me()!; if (deploy.open) { if (code === 'KeyB') deploy.leave(); else deploy.key(code); return; }
     if (code === 'KeyM') { big.hidden = !big.hidden; return; } if (seated) { if (code === 'KeyE') stand(world, f); else table.key(code); return; } if (code === 'KeyB') { deploy.show(world, f); hands.release(); }
   };
   function hear(w: World) {

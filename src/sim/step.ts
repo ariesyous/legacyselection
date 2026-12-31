@@ -65,12 +65,14 @@ export const doors = (w: World, t: Team): Structure[] => w.built.filter((s) => s
 /** Seconds between one body and the next. */
 /** Supply a second. */
 export const earns = (w: World, t: Team) => ((count(w, t, 'base') ? 1 / MONEY.base : 0) + count(w, t, 'well') / MONEY.well) * crowd(w.fighters.length, CROWD.earn);
-export const pace = (w: World, t: Team) => (SPAWN.base / (1 + SPAWN.each * count(w, t, 'spawn'))) * (1 + (SPAWN.late - 1) * clamp((w.time - SPAWN.slow) / (MATCH.late - SPAWN.slow), 0, 1));
+export const pace = (w: World, t: Team) => (SPAWN.base / (1 + SPAWN.each * count(w, t, 'spawn')) / Math.max(1, crowd(w.fighters.length, CROWD.back))) * (1 + (SPAWN.late - 1) * clamp((w.time - SPAWN.slow) / (MATCH.late - SPAWN.slow), 0, 1));
 function spawns(w: World) {
   for (const t of [0, 1] as Team[]) {
-    const side = w.sides[t]; if (side.queue > 0) side.queue -= STEP; if (side.queue > 0 && w.time > 3) continue; const all = doors(w, t); if (!all.length) continue;
+    const side = w.sides[t], all = doors(w, t), back = (f: Fighter) => enter(w, f, all.find((s) => s.id === f.spawn) ?? all.find((s) => s.kind === 'base') ?? all[0]); if (side.queue > 0) side.queue -= STEP; if (!all.length) continue;
+    for (const q of w.fighters) if (!q.bot && q.dead && q.team === t && q.ready && !q.seat && q.t >= SPAWN.you) { back(q); if (w.time > 3) side.queue = Math.max(0, side.queue) + pace(w, t); }
+    if (side.queue > 0 && w.time > 3) continue;
     // At the very start everyone arrives at once.
-    let f: Fighter | null = null; for (const q of w.fighters) if (q.dead && q.team === t && q.ready && !q.seat && (q.t >= SPAWN.wait) && (!f || (f.bot && !q.bot) || (f.bot === q.bot && q.t > f.t))) f = q; /* People go before bots. */ if (!f) continue; const from = all.find((s) => s.id === f!.spawn) ?? all.find((s) => s.kind === 'base') ?? all[0]; enter(w, f, from); side.queue = w.time > 3 ? pace(w, t) : 0;
+    let f: Fighter | null = null; for (const q of w.fighters) if (q.bot && q.dead && q.team === t && q.ready && !q.seat && q.t >= SPAWN.wait && (!f || q.t > f.t)) f = q; if (!f) continue; back(f); side.queue = w.time > 3 ? pace(w, t) : 0;
   }
 }
 function enter(w: World, f: Fighter, s: Structure) {

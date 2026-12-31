@@ -88,21 +88,21 @@ export const TECHS: Record<Tech, TechInfo> = {
 export const SEAM_WORDS: Partial<Record<Tech, string>> = { arms1: 'Sharper', arms2: 'Sharper still', arms3: 'Sharpest', hide1: 'Harder', hide2: 'Harder still', hide3: 'Hardest' };
 /** Guns gain more from numbers, and from good aim, than teeth do. So creatures take less from each hit in a big match, and more in a small one: `at` is the size where it evens out, and `hide` how steeply it goes.
  *  Supply, turrets, building and what buildings can take are all set for twelve a side, so `earn`, `guard`, `grow` and `tough` shrink or stretch them to fit. */
-export const CROWD = { at: 6.62, hide: 0.369, /** The most a creature takes from each hit, however few are playing. */ most: 0.93, earn: 0.6, guard: 0.7, grow: 0.7, tough: 0.7, /** In place of `tough` above twelve a side, where a whole pack grows up at once and falls on one base. */ pack: 1.3 };
+export const CROWD = { at: 6.62, hide: 0.369, /** The most and least a creature takes from each hit, however few or many are playing. */ most: 0.93, least: 0.8, earn: 0.6, guard: 0.7, grow: 0.7, tough: 0.7, /** In place of `tough` above twelve a side, where a whole pack grows up at once and falls on one base. */ pack: 1.3, /** How much faster people come back above twelve a side. One at a time is not enough for twenty: a side that lost a fight had nobody left at home. */ back: 1 };
 export const crowd = (fighters: number, by: number) => (Math.max(2, fighters) / 24) ** by;
 export const RANKS = { arms: 0.1, hide: 0.08 };
 
 /** What a commander can throw in from above. */
 export const DROPS = { med: { cost: 3, heal: 55 }, ammo: { cost: 2 }, bloom: { cost: 3, heal: 70 }, scan: { cost: 6, r: 24, secs: 9 } };
 export const MONEY = { start: 45, /** Seconds for a base, and for each well, to earn one. */ base: 5, well: 5.5, points: 13, first: 12, most: 100, kill: 2, share: 0.012, wreck: 4, build: 3, capture: 3 };
-export const SPAWN = { wait: 5, base: 6.5, each: 0.55, safe: 1.5, /** How many times longer it takes by the end, so that a fight won late is worth something. Begins at `slow` seconds. */ late: 3, slow: 600 };
+export const SPAWN = { /** Seconds a person is out for. They never queue, because waiting is no fun, but their side's next body comes that much later. */ you: 3, /** And the least a bot is, before it queues. */ wait: 5, base: 6.5, each: 0.55, safe: 1.5, /** How many times longer it takes by the end, so that a fight won late is worth something. Begins at `slow` seconds. */ late: 3, slow: 600 };
 /** A match runs from afternoon into night, and after this many seconds everything starts to fail. */
 export const MATCH = { hour: 15.2, rate: 6.2 / 1500, late: 1500, fade: 230, /** After this nobody can mend a base, so every blow counts. */ mend: 1020 };
 /** Bases shrug off this many times less at the start, wear down to ordinary, and go on wearing. So nobody loses to a rush, and nobody hides for ever. */
 export const DUG = { first: 16, plain: 900, last: 0.4, worn: 1360 };
 export const dug = (time: number) => time < DUG.plain ? DUG.first + (1 - DUG.first) * (time / DUG.plain) ** 2 : Math.max(DUG.last, 1 + (DUG.last - 1) * ((time - DUG.plain) / (DUG.worn - DUG.plain)));
 /** Radians its aim is off by, how fast that settles, seconds before it notices, how far it sees, and how well it thinks, and `soft`, what creatures take from each hit. */
-export const LEVELS: Record<Level, { off: number; settle: number; notice: number; sight: number; skill: number; hurt: number; soft: number }> = { easy: { off: 0.12, settle: 1.1, notice: 0.75, sight: 42, skill: 0.25, hurt: 0.7, soft: 1.365 }, normal: { off: 0.075, settle: 1.9, notice: 0.42, sight: 55, skill: 0.6, hurt: 1, soft: 1 }, hard: { off: 0.045, settle: 3, notice: 0.22, sight: 68, skill: 1, hurt: 1, soft: 0.87 } };
+export const LEVELS: Record<Level, { off: number; settle: number; notice: number; sight: number; skill: number; hurt: number; soft: number }> = { easy: { off: 0.12, settle: 1.1, notice: 0.75, sight: 42, skill: 0.25, hurt: 0.7, soft: 1.5 }, normal: { off: 0.075, settle: 1.9, notice: 0.42, sight: 55, skill: 0.6, hurt: 1, soft: 1 }, hard: { off: 0.045, settle: 3, notice: 0.22, sight: 68, skill: 1, hurt: 1, soft: 0.87 } };
 /** Forgets it saw you after this long. */
 export const SEEN = 2.5;
 export const isForm = (r: Role): r is Form => r === 'skitter' || r === 'mason' || r === 'kite' || r === 'stalker' || r === 'brute';
