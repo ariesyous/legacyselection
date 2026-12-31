@@ -88,7 +88,7 @@ export const TECHS: Record<Tech, TechInfo> = {
 export const SEAM_WORDS: Partial<Record<Tech, string>> = { arms1: 'Sharper', arms2: 'Sharper still', arms3: 'Sharpest', hide1: 'Harder', hide2: 'Harder still', hide3: 'Hardest' };
 /** Guns gain more from numbers, and from good aim, than teeth do. So creatures take less from each hit in a big match, and more in a small one: `at` is the size where it evens out, and `hide` how steeply it goes.
  *  Supply, turrets, building and what buildings can take are all set for twelve a side, so `earn`, `guard`, `grow` and `tough` shrink or stretch them to fit. */
-export const CROWD = { at: 7.9, hide: 0.5, earn: 0.6, guard: 0.7, grow: 0.7, tough: 0.5 };
+export const CROWD = { at: 6.55, hide: 0.4, earn: 0.6, guard: 0.7, grow: 0.7, tough: 0.5 };
 export const crowd = (fighters: number, by: number) => (Math.max(2, fighters) / 24) ** by;
 export const RANKS = { arms: 0.1, hide: 0.08 };
 
@@ -102,7 +102,7 @@ export const MATCH = { hour: 15.2, rate: 6.2 / 1500, late: 1500, fade: 230, /** 
 export const DUG = { first: 16, plain: 900, last: 0.4, worn: 1360 };
 export const dug = (time: number) => time < DUG.plain ? DUG.first + (1 - DUG.first) * (time / DUG.plain) ** 2 : Math.max(DUG.last, 1 + (DUG.last - 1) * ((time - DUG.plain) / (DUG.worn - DUG.plain)));
 /** Radians its aim is off by, how fast that settles, seconds before it notices, how far it sees, and how well it thinks, and `soft`, what creatures take from each hit. */
-export const LEVELS: Record<Level, { off: number; settle: number; notice: number; sight: number; skill: number; hurt: number; soft: number }> = { easy: { off: 0.12, settle: 1.1, notice: 0.75, sight: 42, skill: 0.25, hurt: 0.7, soft: 1.4 }, normal: { off: 0.075, settle: 1.9, notice: 0.42, sight: 55, skill: 0.6, hurt: 1, soft: 1 }, hard: { off: 0.045, settle: 3, notice: 0.22, sight: 68, skill: 1, hurt: 1, soft: 0.93 } };
+export const LEVELS: Record<Level, { off: number; settle: number; notice: number; sight: number; skill: number; hurt: number; soft: number }> = { easy: { off: 0.12, settle: 1.1, notice: 0.75, sight: 42, skill: 0.25, hurt: 0.7, soft: 1.3 }, normal: { off: 0.075, settle: 1.9, notice: 0.42, sight: 55, skill: 0.6, hurt: 1, soft: 1 }, hard: { off: 0.045, settle: 3, notice: 0.22, sight: 68, skill: 1, hurt: 1, soft: 0.82 } };
 /** Forgets it saw you after this long. */
 export const SEEN = 2.5;
 export const isForm = (r: Role): r is Form => r === 'skitter' || r === 'mason' || r === 'kite' || r === 'stalker' || r === 'brute';
